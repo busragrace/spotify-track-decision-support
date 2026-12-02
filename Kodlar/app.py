@@ -182,4 +182,6 @@ with tab2:
             if hp is not None:
                 res["hit_probability"] = hp.round(3)
                 res["high_potential"] = hp >= hit["threshold"]
-                res = res.sort_values("hit_probability", ascending=False)
+                res = res.sort_values("hit_probability", ascending=False)            res["needs_editorial_review"] = res["confidence"] < 0.45
+            st.dataframe(res, use_container_width=True)
+            st.download_button("Download predictions (CSV)", res.to_csv(index=False), "predictions.csv", "text/csv")
