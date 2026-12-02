@@ -7,7 +7,7 @@ A machine-learning system that helps an editorial team handle **thousands of new
 
 Course project for BİL4011 – Machine Learning (final assignment).
 
-**Live demo:** _add your Streamlit Community Cloud link here_
+**Live demo:** https://spotify-track-decision-support-4tfxenvrprcrvupg9ez8dh.streamlit.app/
 
 ## Why two models?
 
