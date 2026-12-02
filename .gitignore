@@ -1,0 +1,21 @@
+# --- Raw / large data (never commit; see README for download links) ---
+tracks.csv
+dataset.csv
+*_sample.csv
+demo_upload.csv
+*.parquet
+data/
+
+# --- Models: commit only the two deployed ones (small) ---
+models/*
+!models/playlist_model_HistGradientBoosting.joblib
+!models/hit_model.joblib
+
+# --- Python / editor ---
+__pycache__/
+*.pyc
+.venv/
+venv/
+.vscode/
+.ipynb_checkpoints/
+.DS_Store

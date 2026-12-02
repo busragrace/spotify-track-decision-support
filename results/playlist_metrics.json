@@ -1,0 +1,34 @@
+{
+  "model": "RandomForest",
+  "best_params": {
+    "n_estimators": 300,
+    "min_samples_leaf": 4,
+    "max_features": 0.5,
+    "max_depth": null
+  },
+  "cv_f1_macro": 0.4607,
+  "test_accuracy": 0.4883,
+  "test_precision_macro": 0.4419,
+  "test_recall_macro": 0.4579,
+  "test_specificity_macro": 0.9246,
+  "test_f1_macro": 0.4461,
+  "majority_class_baseline_acc": 0.2216,
+  "n_train": 55386,
+  "n_test": 14214,
+  "features": [
+    "danceability",
+    "energy",
+    "key",
+    "loudness",
+    "mode",
+    "speechiness",
+    "acousticness",
+    "instrumentalness",
+    "liveness",
+    "valence",
+    "tempo",
+    "time_signature",
+    "explicit",
+    "log_duration"
+  ]
+}

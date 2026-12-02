@@ -1,0 +1,4 @@
+model,accuracy,f1_macro,precision_macro,recall_macro,f1_macro_std,sure_sn
+HistGradientBoosting,0.4797,0.447,0.446,0.4826,0.008,38.9
+RandomForest,0.5193,0.4406,0.5186,0.4384,0.0084,26.8
+LogisticRegression,0.392,0.3646,0.3818,0.4279,0.0076,2.1

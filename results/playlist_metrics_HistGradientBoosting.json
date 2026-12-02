@@ -1,0 +1,35 @@
+{
+  "model": "HistGradientBoosting",
+  "best_params": {
+    "min_samples_leaf": 20,
+    "max_leaf_nodes": 63,
+    "max_iter": 600,
+    "learning_rate": 0.03,
+    "l2_regularization": 0.1
+  },
+  "cv_f1_macro": 0.4512,
+  "test_accuracy": 0.4716,
+  "test_precision_macro": 0.4365,
+  "test_recall_macro": 0.4756,
+  "test_specificity_macro": 0.9242,
+  "test_f1_macro": 0.4408,
+  "majority_class_baseline_acc": 0.2216,
+  "n_train": 55386,
+  "n_test": 14214,
+  "features": [
+    "danceability",
+    "energy",
+    "key",
+    "loudness",
+    "mode",
+    "speechiness",
+    "acousticness",
+    "instrumentalness",
+    "liveness",
+    "valence",
+    "tempo",
+    "time_signature",
+    "explicit",
+    "log_duration"
+  ]
+}
