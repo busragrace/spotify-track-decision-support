@@ -1,5 +1,5 @@
 """
-03_train_hit.py
+04_train_hit.py
 "Hit potansiyeli" modeli (ikili siniflandirma).
 
 - Girdi  : hit_data.parquet (01_prepare_data.py ciktisi, Zenodo verisi)
@@ -14,8 +14,8 @@
 - Model  : Logistic Regression (baseline) ve HistGradientBoosting
 - Esik   : validasyon setinde F1'i maksimize eden esik
 
-Calistirma:   python 03_train_hit.py
-Hizli deneme: python 03_train_hit.py --quick
+Calistirma:   python 04_train_hit.py
+Hizli deneme: python 04_train_hit.py --quick
 """
 import argparse
 import json

@@ -1,0 +1,6 @@
+ozellik_seti,model,accuracy,balanced_accuracy,precision_macro,recall_macro,specificity_macro,f1_macro
+1_sadece_ses,RandomForest,0.5623,0.4853,0.4456,0.4853,0.744,0.4524
+2_sanatci_gecmisi,RandomForest,0.7196,0.6377,0.5831,0.6377,0.8327,0.6023
+3_ses_gecmis,RandomForest,0.724,0.642,0.5922,0.642,0.8347,0.6114
+4_yayin_oncesi_tam,RandomForest,0.752,0.657,0.6231,0.657,0.8458,0.6374
+5_erken_uyari,RandomForest,0.8348,0.7259,0.7641,0.7259,0.8766,0.7433

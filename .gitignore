@@ -3,6 +3,9 @@ tracks.csv
 dataset.csv
 *_sample.csv
 demo_upload.csv
+charts.csv
+charts.zip
+tracks_features.csv
 *.parquet
 data/
 
@@ -10,6 +13,9 @@ data/
 models/*
 !models/playlist_model_HistGradientBoosting.joblib
 !models/hit_model.joblib
+!models/spread_model.joblib
+!models/spread_artist_history.csv
+!models/song_library.csv.gz
 
 # --- Python / editor ---
 __pycache__/
