@@ -707,8 +707,8 @@ with tab3:
     st.write(
         "Yalnızca ses özellikleri (+ explicit, log süre) kullanılır. 114 Spotify türü 8 playlist kategorisine eşlenmiştir. "
         f"En yüksek kategori olasılığı %{REVIEW_THRESHOLD * 100:.0f}'in altındaysa şarkı editör onayına bırakılır. "
-        "Sınırsız derinlikli Random Forest çok yüksek bellek/disk ihtiyacı (tahmini yüzlerce MB), ölçülen Kompakt RF ise "
-        "56 MB boyutu nedeniyle bulut dağıtımında ağır kaldığından CV'de eşdeğer performans sunan **HistGradientBoosting (≈ 3,3 MB)** seçilmiştir. "
+        "Sınırsız derinlikli Random Forest çok yüksek bellek/disk ihtiyacı (tahmini yüzlerce MiB), ölçülen Kompakt RF ise "
+        "53,7 MiB boyutu nedeniyle bulut dağıtımında ağır kaldığından CV'de eşdeğer performans sunan **HistGradientBoosting (3,26 MiB)** seçilmiştir. "
         "Test setinde Top-2 doğruluk **%68,0**, Top-3 doğruluk **%80,3**'tür."
     )
     pl_cmp = load_csv("playlist_model_comparison.csv", mtime("playlist_model_comparison.csv", RESULT_DIR))

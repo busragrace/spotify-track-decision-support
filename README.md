@@ -40,7 +40,7 @@ Tüm ham ve temiz veri setleri `Kodlar/00_eda.py` ile incelenmiştir (özet: `re
   - 114 Spotify türü el yapımı şemayla **8 kategoriye** indirildi; müzik stilinden çok içerik tipi olan 5 tür (`children`, `kids`, `comedy`, `disney`, `show-tunes`) dışlandı.
   - Birden fazla kategoriye düşen **9.401 belirsiz şarkı**, yinelenen `(track_name, artists)` kayıtları ve bozuk `duration_ms <= 0` kaydı temizlendi.
   - **Sınıf dengesizliği:** En büyük sınıf *Latin/Dünya* (`%22,7`) ve *Dans/Elektronik* (`%21,1`) iken *HipHop/R&B* yalnızca `%3,1`.
-  - **Aykırı değerler ve çarpıklık:** Şarkı süresinde `> 10 dk` (`482` şarkı), `tempo = 0` (`144` şarkı) ve `loudness > 0 dB` (`58` şarkı) gözlendi. Süre çarpıklığı `11,74` iken `log1p(duration_ms)` ile `-0,63` düzeyine indirildi; klasik/ambient gibi uzun gerçek parçalar silinmek yerine log ölçekle dengelendi.
+  - **Aykırı değerler ve çarpıklık:** Şarkı süresinde `> 10 dk` (`482` şarkı), `tempo = 0` (`144` şarkı) ve `loudness > 0 dB` (`58` şarkı) gözlendi. Süre çarpıklığı `11,74` iken `log1p(duration_ms)` ile `-0,20` düzeyine indirildi; klasik/ambient gibi uzun gerçek parçalar silinmek yerine log ölçekle dengelendi.
 - **Hit verisi (`899.702 → 665.223` şarkı):**
   - Ham veride `artist_followers` için `7.206` eksik değer, `455` geçersiz yıl (`1900–2025` dışı) ve **`popularity == 0` olan `228.879` şarkı (`%25,4`)** tespit edilip temizlendi (yeni veya dinlenmemiş şarkıların yanlış biçimde "hit değil" sayılmasını önlemek için).
   - **Hedef tanımı:** Eski ve yeni şarkıları adil kıyaslamak için aynı çıkış yılındaki şarkıların popülerlikte **üst %25'i** `is_hit = 1` olarak etiketlendi (hit oranı `%25,9`).
@@ -67,12 +67,12 @@ Tüm ham ve temiz veri setleri `Kodlar/00_eda.py` ile incelenmiştir (özet: `re
 
 | Model (5-katlı GroupKFold CV) | Doğruluk | Macro F1 (± std) | Süre | Not |
 |---|---|---|---|---|
-| `RandomForestCompact` | 0,4813 | 0,4452 ± 0,0093 | 27,6 sn | ~56 MB |
-| **`HistGradientBoosting` (ayarlı, dağıtılan)** | **0,4749** | **0,4423 ± 0,0087 (ayarlı CV: 0,4471)** | **19,5 sn** | **≈ 3,3 MB (3,26 MiB; Kompakt RF ile CV'de eşdeğer, ~16× küçük)** |
+| `RandomForestCompact` | 0,4813 | 0,4452 ± 0,0093 | 27,6 sn | 53,7 MiB (ölçülen) |
+| **`HistGradientBoosting` (ayarlı, dağıtılan)** | **0,4749** | **0,4423 ± 0,0087 (ayarlı CV: 0,4471)** | **19,5 sn** | **3,26 MiB (Kompakt RF ile CV'de eşdeğer, ~16× küçük)** |
 | `RandomForest` (tam derinlik) | 0,5149 | 0,4378 ± 0,0100 | 27,7 sn | Tahmini yüzlerce MB (bellek/disk sınırı nedeniyle dağıtıma uygun değil) |
 | `LogisticRegression` | 0,3918 | 0,3645 ± 0,0116 | 4,2 sn | Doğrusal referans |
 
-- **Dağıtılan model test sonuçları (`HistGradientBoosting`, ≈ 3,3 MB / 3,26 MiB):**
+- **Dağıtılan model test sonuçları (`HistGradientBoosting`, `3,26 MiB`):**
   - **Doğruluk:** `0,4806` *(çoğunluk sınıfı baseline: `0,2379` — 2 kattan fazla artış)* | **Top-2 Doğruluk:** `0,6800` | **Top-3 Doğruluk:** `0,8030`
   - **Macro F1:** `0,4520` | **Macro Precision:** `0,4505` | **Macro Recall:** `0,4916` | **Macro Özgüllük:** `0,9258`
 - **Özellik mühendisliği kontrolü (3-katlı CV):** 4 akustik etkileşim özelliği (`energy*dance`, `acoustic-energy`, `loudness*energy`, `vocal_ratio`) eklemek Macro F1'i yalnızca `+0,0038` (`0,4402 → 0,4440`) artırdığı için daha yalın 14 özellikli model korunmuştur.
