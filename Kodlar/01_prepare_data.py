@@ -34,13 +34,13 @@ CATEGORIES = {
                         "drum-and-bass", "breakbeat", "hardstyle", "idm", "club",
                         "dance", "j-dance", "garage", "disco", "party"],
     "HipHop/R&B": ["hip-hop", "r-n-b", "soul", "funk", "groove"],
-    "Latin/Dunya": ["latin", "latino", "salsa", "samba", "tango", "forro",
+    "Latin/Dünya": ["latin", "latino", "salsa", "samba", "tango", "forro",
                     "pagode", "sertanejo", "mpb", "brazil", "spanish", "reggaeton",
                     "afrobeat", "indian", "iranian", "turkish", "malay", "french",
                     "german", "swedish", "world-music", "reggae", "dancehall", "dub"],
     "Akustik/Folk": ["acoustic", "folk", "country", "bluegrass", "honky-tonk",
                      "singer-songwriter", "songwriter", "gospel"],
-    "Chill/Enstrumantal": ["ambient", "chill", "sleep", "study", "new-age",
+    "Chill/Enstrümantal": ["ambient", "chill", "sleep", "study", "new-age",
                            "piano", "trip-hop", "classical", "opera", "jazz",
                            "blues", "sad"],
 }
@@ -84,6 +84,11 @@ def prepare_playlist(mp_path: Path, out_path: Path) -> pd.DataFrame:
     keep = (["track_id", "track_name", "artists", "primary_artist", "popularity",
              "duration_ms", "explicit", "track_genre", "category"] + AUDIO_FEATURES)
     df = df[keep].dropna(subset=AUDIO_FEATURES).reset_index(drop=True)
+    # Bozuk 0 ms süreli kayıtları temizle
+    zero_dur = (df["duration_ms"] <= 0).sum()
+    if zero_dur:
+        print(f"[A] Bozuk duration_ms <= 0 kayıt atıldı: {zero_dur}")
+        df = df[df["duration_ms"] > 0].reset_index(drop=True)
 
     print(f"[A] Temiz sarki sayisi: {len(df):,}")
     print(df["category"].value_counts().to_string())

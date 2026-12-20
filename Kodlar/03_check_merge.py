@@ -1,38 +1,51 @@
-import os
+"""
+03_check_merge.py
+Zenodo (tracks.csv) ve Maharshipandya (dataset.csv) veri setleri arasındaki
+track_id eşleşme oranını analiz eder (iki kaynağın ayrı modellere ayrılma gerekçesi).
+
+Çalıştırma:
+  python Kodlar/03_check_merge.py --data-dir C:\\Makine_Ogrenmesi
+"""
+import argparse
+from pathlib import Path
 import pandas as pd
 
-# Dosya yolları
-ZEN_PATH = r"C:\Makine_Ogrenmesi\tracks.csv"
-MP_PATH = r"C:\Makine_Ogrenmesi\dataset.csv"
 
 def main():
-    # 1. Dosya varlık kontrolü
-    if not os.path.exists(ZEN_PATH):
-        print(f"HATA: Ana veri seti bulunamadı -> {ZEN_PATH}")
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--data-dir", default=r"C:\Makine_Ogrenmesi")
+    ap.add_argument("--zen-file", default="tracks.csv")
+    ap.add_argument("--mp-file", default="dataset.csv")
+    a = ap.parse_args()
+
+    d = Path(a.data_dir)
+    zen_path = d / a.zen_file
+    mp_path = d / a.mp_file
+
+    if not zen_path.exists():
+        print(f"HATA: Ana veri seti bulunamadı -> {zen_path}")
         return
-    if not os.path.exists(MP_PATH):
-        print(f"HATA: İkinci veri seti bulunamadı -> {MP_PATH}")
-        print("İndirdiğin dataset.csv dosyasını C:\\Makine_Ogrenmesi klasörüne taşıdığından emin ol.")
+    if not mp_path.exists():
+        print(f"HATA: İkinci veri seti bulunamadı -> {mp_path}")
         return
 
     print("1/3: Zenodo ana veri seti okunuyor...")
     zen = pd.read_csv(
-        ZEN_PATH,
+        zen_path,
         low_memory=False,
-        usecols=["track_id", "popularity", "artist_followers", "artist_popularity", "genres", "album_release_date"]
+        usecols=["track_id", "popularity", "artist_followers", "artist_popularity", "genres", "album_release_date"],
     )
 
     print("2/3: Maharshipandya (dataset.csv) veri seti okunuyor...")
-    mp = pd.read_csv(MP_PATH)
+    mp = pd.read_csv(mp_path)
 
     print("3/3: Eşleşme analizi yapılıyor...\n")
     print("-" * 55)
     print(f"Zenodo toplam satır        : {len(zen):,}")
     print(f"MP toplam satır            : {len(mp):,} | Benzersiz track_id: {mp['track_id'].nunique():,}")
 
-    # İç birleştirme (Inner Join)
     merged = zen.merge(mp[["track_id", "track_genre"]], on="track_id", how="inner")
-    
+
     unique_matches = merged["track_id"].nunique()
     match_ratio = (unique_matches / mp["track_id"].nunique()) * 100
 
@@ -45,6 +58,7 @@ def main():
 
     print("\nEşleşen Şarkılarda Popularity Özeti:")
     print(merged.drop_duplicates("track_id")["popularity"].describe())
+
 
 if __name__ == "__main__":
     main()

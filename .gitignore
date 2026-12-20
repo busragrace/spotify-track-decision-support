@@ -9,7 +9,7 @@ tracks_features.csv
 *.parquet
 data/
 
-# --- Models: commit only the two deployed ones (small) ---
+# --- Models: commit only the deployed models & lookup tables (small) ---
 models/*
 !models/playlist_model_HistGradientBoosting.joblib
 !models/hit_model.joblib
