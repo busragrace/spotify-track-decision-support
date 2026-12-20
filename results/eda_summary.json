@@ -1,0 +1,195 @@
+{
+  "playlist": {
+    "raw_rows": 114000,
+    "raw_unique_track_id": 89741,
+    "raw_missing_nonzero": {
+      "artists": 1,
+      "album_name": 1,
+      "track_name": 1
+    },
+    "clean_rows": 69600,
+    "clean_unique_artists": 16010,
+    "dtypes": {
+      "danceability": "float64",
+      "energy": "float64",
+      "key": "int64",
+      "loudness": "float64",
+      "mode": "int64",
+      "speechiness": "float64",
+      "acousticness": "float64",
+      "instrumentalness": "float64",
+      "liveness": "float64",
+      "valence": "float64",
+      "tempo": "float64",
+      "time_signature": "int64",
+      "duration_ms": "int64",
+      "explicit": "bool",
+      "category": "str"
+    },
+    "class_counts": {
+      "Latin/Dünya": 15768,
+      "Dans/Elektronik": 14714,
+      "Pop": 9020,
+      "Rock": 8648,
+      "Chill/Enstrümantal": 8589,
+      "Metal": 6011,
+      "Akustik/Folk": 4691,
+      "HipHop/R&B": 2159
+    },
+    "class_pct": {
+      "Latin/Dünya": 22.66,
+      "Dans/Elektronik": 21.14,
+      "Pop": 12.96,
+      "Rock": 12.43,
+      "Chill/Enstrümantal": 12.34,
+      "Metal": 8.64,
+      "Akustik/Folk": 6.74,
+      "HipHop/R&B": 3.1
+    },
+    "domain_outliers": {
+      "tempo_sifir": 144,
+      "sure_30sn_alti": 12,
+      "sure_10dk_ustu": 482,
+      "loudness_pozitif_db": 58,
+      "time_signature_sifir": 146
+    },
+    "iqr_stats": {
+      "duration_s": {
+        "min": 0.0,
+        "p01": 65.9747,
+        "median": 217.52,
+        "p99": 557.7357,
+        "max": 5237.295,
+        "skewness": 11.74,
+        "iqr_outlier_count": 3324,
+        "iqr_outlier_pct": 4.78
+      },
+      "log_duration": {
+        "min": 0.0,
+        "p01": 11.097,
+        "median": 12.2901,
+        "p99": 13.2316,
+        "max": 15.4713,
+        "skewness": -0.627,
+        "iqr_outlier_count": 2943,
+        "iqr_outlier_pct": 4.23
+      },
+      "tempo": {
+        "min": 0.0,
+        "p01": 65.166,
+        "median": 122.625,
+        "p99": 192.9695,
+        "max": 243.372,
+        "skewness": 0.147,
+        "iqr_outlier_count": 402,
+        "iqr_outlier_pct": 0.58
+      },
+      "loudness": {
+        "min": -49.531,
+        "p01": -29.226,
+        "median": -7.2175,
+        "p99": -1.595,
+        "max": 4.532,
+        "skewness": -1.983,
+        "iqr_outlier_count": 4048,
+        "iqr_outlier_pct": 5.82
+      },
+      "speechiness": {
+        "min": 0.0,
+        "p01": 0.0255,
+        "median": 0.0488,
+        "p99": 0.413,
+        "max": 0.939,
+        "skewness": 3.093,
+        "iqr_outlier_count": 7916,
+        "iqr_outlier_pct": 11.37
+      },
+      "liveness": {
+        "min": 0.0,
+        "p01": 0.0407,
+        "median": 0.132,
+        "p99": 0.952,
+        "max": 1.0,
+        "skewness": 2.074,
+        "iqr_outlier_count": 5274,
+        "iqr_outlier_pct": 7.58
+      }
+    }
+  },
+  "hit": {
+    "raw_rows": 899702,
+    "raw_missing": {
+      "popularity": 1,
+      "artist_followers": 7206,
+      "artist_popularity": 7186,
+      "album_release_date": 1,
+      "explicit": 1
+    },
+    "raw_invalid_year": 455,
+    "raw_zero_popularity": 228879,
+    "raw_zero_popularity_pct": 25.44,
+    "clean_rows": 665223,
+    "hit_rate_pct": 25.92,
+    "year_min": 1900,
+    "year_max": 2024,
+    "followers_raw_skew": 8.72,
+    "followers_log_skew": -0.19,
+    "iqr_stats": {
+      "artist_followers": {
+        "min": 0.0,
+        "p01": 41.0,
+        "median": 69356.0,
+        "p99": 35159345.0,
+        "max": 113759927.0,
+        "skewness": 8.723,
+        "iqr_outlier_count": 108360,
+        "iqr_outlier_pct": 16.29
+      },
+      "log_followers": {
+        "min": 0.0,
+        "p01": 3.7377,
+        "median": 11.147,
+        "p99": 17.3754,
+        "max": 18.5496,
+        "skewness": -0.188,
+        "iqr_outlier_count": 460,
+        "iqr_outlier_pct": 0.07
+      },
+      "popularity": {
+        "min": 1.0,
+        "p01": 1.0,
+        "median": 29.0,
+        "p99": 71.0,
+        "max": 98.0,
+        "skewness": 0.266,
+        "iqr_outlier_count": 575,
+        "iqr_outlier_pct": 0.09
+      }
+    }
+  },
+  "spread": {
+    "matched_all_years": 39240,
+    "modeling_2018_2020_rows": 24825,
+    "unique_artists_2018_2020": 7553,
+    "n_countries_stats": {
+      "min": 1.0,
+      "p01": 1.0,
+      "median": 1.0,
+      "p99": 56.0,
+      "max": 68.0,
+      "skewness": 4.105,
+      "iqr_outlier_count": 4431,
+      "iqr_outlier_pct": 17.85
+    },
+    "class_counts": {
+      "Tek ülke (1)": 16279,
+      "Birkaç ülke (2-5)": 5182,
+      "Yaygın (6+)": 3364
+    },
+    "class_pct": {
+      "Tek ülke (1)": 65.58,
+      "Birkaç ülke (2-5)": 20.87,
+      "Yaygın (6+)": 13.55
+    }
+  }
+}

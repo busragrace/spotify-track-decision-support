@@ -1,21 +1,76 @@
 {
   "model": "HistGradientBoosting",
   "best_params": {
-    "min_samples_leaf": 20,
+    "min_samples_leaf": 100,
     "max_leaf_nodes": 63,
-    "max_iter": 600,
-    "learning_rate": 0.03,
-    "l2_regularization": 0.1
+    "max_iter": 300,
+    "learning_rate": 0.05,
+    "l2_regularization": 1.0
   },
-  "cv_f1_macro": 0.4512,
-  "test_accuracy": 0.4716,
-  "test_precision_macro": 0.4365,
-  "test_recall_macro": 0.4756,
-  "test_specificity_macro": 0.9242,
-  "test_f1_macro": 0.4408,
-  "majority_class_baseline_acc": 0.2216,
-  "n_train": 55386,
-  "n_test": 14214,
+  "cv_f1_macro": 0.4471,
+  "test_accuracy": 0.4806,
+  "test_precision_macro": 0.4505,
+  "test_recall_macro": 0.4916,
+  "test_specificity_macro": 0.9258,
+  "test_f1_macro": 0.452,
+  "majority_class_baseline_acc": 0.2379,
+  "feature_engineering_check": {
+    "base_14_features_cv_f1": 0.4402,
+    "with_4_interactions_cv_f1": 0.444,
+    "delta": 0.0038
+  },
+  "per_class": {
+    "Akustik/Folk": {
+      "precision": 0.3106,
+      "recall": 0.6089,
+      "f1": 0.4113,
+      "support": 1120
+    },
+    "Chill/Enstrümantal": {
+      "precision": 0.5691,
+      "recall": 0.6176,
+      "f1": 0.5924,
+      "support": 1820
+    },
+    "Dans/Elektronik": {
+      "precision": 0.6707,
+      "recall": 0.587,
+      "f1": 0.6261,
+      "support": 2908
+    },
+    "HipHop/R&B": {
+      "precision": 0.1154,
+      "recall": 0.319,
+      "f1": 0.1695,
+      "support": 373
+    },
+    "Latin/Dünya": {
+      "precision": 0.6102,
+      "recall": 0.3677,
+      "f1": 0.4589,
+      "support": 3448
+    },
+    "Metal": {
+      "precision": 0.5966,
+      "recall": 0.8066,
+      "f1": 0.6859,
+      "support": 1148
+    },
+    "Pop": {
+      "precision": 0.3485,
+      "recall": 0.3348,
+      "f1": 0.3415,
+      "support": 1604
+    },
+    "Rock": {
+      "precision": 0.3828,
+      "recall": 0.2911,
+      "f1": 0.3307,
+      "support": 2075
+    }
+  },
+  "n_train": 55103,
+  "n_test": 14496,
   "features": [
     "danceability",
     "energy",

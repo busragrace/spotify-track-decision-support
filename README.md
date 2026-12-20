@@ -1,158 +1,173 @@
-# Spotify Track Decision Support System
+# Spotify Şarkı Karar Destek Sistemi
 
-A machine-learning system that helps an editorial team handle **thousands of newly uploaded tracks per day**:
+Müzik platformlarındaki editör ekiplerinin **günde binlerce yeni yüklenen şarkıyı** yönetmesine yardımcı olan uçtan uca bir makine öğrenmesi karar destek sistemi:
 
-1. **Playlist routing** – assigns each track to one of 8 playlist categories from its audio features.
-2. **Hit-potential score** – flags tracks that deserve priority editorial review.
-3. **Country spread** – predicts whether a track will chart in one country, 2-5 countries or 6+ countries, using real Spotify Top 200 charts from 68 countries.
+1. **Playlist Yönlendirme (8 sınıf):** Şarkıyı yalnızca ses özelliklerinden 8 ana playlist kategorisinden birine yönlendirir; güven düşükse (`< %45`) editör onayına bırakır.
+2. **Hit Potansiyeli (ikili sınıflandırma):** Aynı çıkış yılındaki şarkılar arasında üst %25 dilimine girme olasılığını hesaplayarak editöryal inceleme önceliği üretir.
+3. **Ülke Yayılımı (3 sınıf):** 68 ülkenin gerçek Spotify günlük Top 200 listelerine göre bir şarkının **Tek ülke (1)**, **Birkaç ülke (2–5)** veya **Yaygın (6+)** düzeylerinden hangisine ulaşacağını kalibre olasılıklarla tahmin eder.
 
-Course project for BİL4011 – Machine Learning (final assignment).
+**Ders:** BİL4011 – Makine Öğrenmesi Final Projesi  
+**Canlı Demo:** https://spotify-track-decision-support-4tfxenvrprcrvupg9ez8dh.streamlit.app/
 
-**Live demo:** https://spotify-track-decision-support-4tfxenvrprcrvupg9ez8dh.streamlit.app/
+---
 
-## Why two models?
+## Neden Üç Ayrı Model?
 
-Genre is strongly tied to how a track sounds, so routing is a good fit for audio features. "Will it be a hit?" depends heavily on the artist's existing audience, so it is treated as a secondary, assistive score rather than the headline prediction. The ablation below quantifies this.
+- **Tür / playlist yönlendirme** doğrudan şarkının akustik yapısına bağlıdır; bu nedenle yalnızca ses özellikleriyle (popülerlik olmadan) modellenir.
+- **"Hit olur mu?"** sorusu ise sesten çok sanatçının mevcut dinleyici kitlesine bağlıdır; bu nedenle ana yönlendirme kararı yerine ikincil bir **önceliklendirme skoru** olarak tasarlanmıştır.
+- **Ülke yayılımı modeli**, Spotify'ın kara kutu popülerlik skoru yerine **gerçek Top 200 liste verisini (20,3M satır)** kullanarak *"başarıyı sesten çok sanatçı geçmişi belirler"* bulgusunu ikinci ve bağımsız bir kaynakla doğrular.
 
-## Data
+---
 
-| Dataset | Used for | Source |
+## Veri Setleri
+
+| Veri Seti | Kullanım Amacı | Kaynak |
 |---|---|---|
-| Spotify Tracks Dataset (114k rows, `track_genre`) | Playlist labels | Kaggle / Hugging Face: `maharshipandya/spotify-tracks-dataset` |
-| "Almost a million Spotify tracks" (~0.9M rows) | Hit model (popularity, artist followers, release year) | Zenodo record 11453410 |
-| Spotify Charts (20.3M Top 200 rows, 2017-2021, 69 regions) | Spread labels (number of countries a song charted in) | Kaggle: `dhruvildave/spotify-charts` |
-| Spotify 1.2M+ Songs and Spotify Dataset 1921-2020 (600k+) | Audio features for charted songs | Kaggle: `rodolfofigueroa/spotify-12m-songs`, `yamaerenay/spotify-dataset-19212020-600k-tracks` |
+| Spotify Tracks Dataset (114 bin satır, `track_genre`) | Playlist etiketleri (8 kategori) | Kaggle / HF: `maharshipandya/spotify-tracks-dataset` |
+| "Almost a million Spotify tracks" (~900 bin satır) | Hit modeli (popülerlik, takipçi, çıkış yılı) | Zenodo: `11453410` |
+| Spotify Charts (20,3M Top 200 satırı, 2017–2021, 69 bölge) | Ülke yayılımı etiketleri (`Global` hariç 68 ülke) | Kaggle: `dhruvildave/spotify-charts` |
+| Spotify 1.2M+ Songs & 1921–2020 (600k+) | Listeye giren şarkıların ses özellikleri | Kaggle: `rodolfofigueroa/spotify-12m-songs`, `yamaerenay/spotify-dataset-19212020-600k-tracks` |
 
-Raw data is **not** included in this repo (large files). Please check each dataset page for its license terms before reuse.
+Ham veri dosyaları boyut nedeniyle repoda **bulunmaz**; yeniden üretmek için kaynak sayfalarından indirilmelidir.
 
-### Data preparation (`Kodlar/01_prepare_data.py`)
+---
 
-- 114 genres were mapped by hand to **8 playlist categories** (Pop, Rock, Metal, Dance/Electronic, Hip-Hop/R&B, Latin/World, Acoustic/Folk, Chill/Instrumental). Content-type genres (children, comedy, disney, kids, show-tunes) were excluded.
-- Tracks that fall into more than one category (9,401) and duplicate title+artist pairs were removed → **69,600 tracks, 16,010 artists**.
-- Hit label: track popularity in the **top 25% of its release year**; tracks with popularity 0 and invalid release years were removed → **665,223 tracks**.
+## Keşifsel Veri Analizi (EDA), Aykırı Değerler ve Ön İşleme
 
-### Spread data (`Kodlar/05_prepare_spread.py`)
+Tüm ham ve temiz veri setleri `Kodlar/00_eda.py` ile incelenmiştir (özet: `results/eda_summary.json`, grafikler: `results/eda_*.png`):
 
-No dataset gives this label directly, so it is built here by joining the charts with the audio-feature datasets.
+- **Playlist verisi (`114.000 → 69.599` şarkı, `16.009` sanatçı):**
+  - 114 Spotify türü el yapımı şemayla **8 kategoriye** indirildi; müzik stilinden çok içerik tipi olan 5 tür (`children`, `kids`, `comedy`, `disney`, `show-tunes`) dışlandı.
+  - Birden fazla kategoriye düşen **9.401 belirsiz şarkı**, yinelenen `(track_name, artists)` kayıtları ve bozuk `duration_ms <= 0` kaydı temizlendi.
+  - **Sınıf dengesizliği:** En büyük sınıf *Latin/Dünya* (`%22,7`) ve *Dans/Elektronik* (`%21,1`) iken *HipHop/R&B* yalnızca `%3,1`.
+  - **Aykırı değerler ve çarpıklık:** Şarkı süresinde `> 10 dk` (`482` şarkı), `tempo = 0` (`144` şarkı) ve `loudness > 0 dB` (`58` şarkı) gözlendi. Süre çarpıklığı `11,74` iken `log1p(duration_ms)` ile `-0,63` düzeyine indirildi; klasik/ambient gibi uzun gerçek parçalar silinmek yerine log ölçekle dengelendi.
+- **Hit verisi (`899.702 → 665.223` şarkı):**
+  - Ham veride `artist_followers` için `7.206` eksik değer, `455` geçersiz yıl (`1900–2025` dışı) ve **`popularity == 0` olan `228.879` şarkı (`%25,4`)** tespit edilip temizlendi (yeni veya dinlenmemiş şarkıların yanlış biçimde "hit değil" sayılmasını önlemek için).
+  - **Hedef tanımı:** Eski ve yeni şarkıları adil kıyaslamak için aynı çıkış yılındaki şarkıların popülerlikte **üst %25'i** `is_hit = 1` olarak etiketlendi (hit oranı `%25,9`).
+  - `artist_followers` çarpıklığı `8,72` iken `log1p` dönüşümüyle `-0,19` oldu.
+- **Ülke yayılımı verisi (`20,3M` satır → `103.015` şarkı → `39.240` eşleşen → `24.825` modelleme şarkısı):**
+  - `Global` çıkarıldı; şarkılar normalize `başlık + ilk sanatçı` anahtarıyla birleştirildi.
+  - **Neden regresyon yerine 3 sınıf?** Listeye girilen ülke sayısı aşırı sağa çarpıktır (**çarpıklık = `4,10`**, medyan = `1`, maks = `68`). Editöryal karar açısından 3 net eşik daha eyleme dönüktür: **Tek ülke (1): `%65,6`**, **Birkaç ülke (2–5): `%20,9`**, **Yaygın (6+): `%13,6`**.
+  - **Sızıntısız sanatçı geçmişi:** Her şarkı için sanatçının *yalnızca o şarkının listeye ilk girdiği günden ÖNCE* ulaştığı ülke sayısı, şarkı sayısı, önceki ortalama yayılımı ve ana pazarı (`ev_ulkesi`) ikili arama (`bisect_left`) ile hesaplandı. 2017'de geçmiş görünmediği, 2021'de ise ses eşleşmesi `%20`'ye düştüğü için modelleme **2018–2020** dönemiyle sınırlandı (`24.825` şarkı, `7.554` sanatçı).
 
-- Only Top 200 charts are used; the "Global" chart is excluded because it is not a country.
-- A song is its normalised title + first artist, so single/album versions with different Spotify ids count once: 118,834 ids → **103,015 songs**.
-- Label: number of distinct countries the song charted in → **One country (1) / 2-5 countries / 6+ countries**.
-- Audio features are matched by Spotify id first (34,418), then by title + artist (4,822) → **39,240 songs (38%)**.
-- **Artist history without leakage:** for each song, the number of countries and songs the artist had charted with *before* the song's first chart day.
-- **More pre-release information**, all computed only from charts *before* the song's first chart day: how many countries the artist's earlier songs reached on average, the artist's main market (the country with most of their earlier songs, or 'Global' if they had already charted in 6+ countries), the number of artists on the track and the release month.
-- The model uses songs that first charted in **2018-2020 (24,825 songs, 7,554 artists)**: in 2017 an artist's earlier history is not visible yet, and in 2021 only 20% of songs could be matched to audio features.
+---
 
-## Methodology
+## Metodoloji
 
-- **No artist leakage:** train/test splits and cross-validation are grouped by artist (`GroupShuffleSplit`, `GroupKFold`). The hit data has no artist id, so the pair (followers, artist popularity) is used as a proxy.
-- Models: Logistic Regression (baseline), Random Forest, HistGradientBoosting; hyperparameters tuned with `RandomizedSearchCV` (macro-F1 for playlists, PR-AUC for hits).
-- Class imbalance handled with `class_weight="balanced"`; metrics reported are macro-averaged.
-- Extra check for the hit model: **temporal split** (train ≤ 2021, test ≥ 2022).
-- Spread model: same artist-grouped split and `GroupKFold` cross-validation, `RandomizedSearchCV` for Random Forest and HistGradientBoosting, an ablation over feature groups and a temporal split (train 2018-2019, test 2020).
+- **Sanatçı sızıntısına karşı bölme:** Tüm görevlerde eğitim/test (`GroupShuffleSplit`) ve çapraz doğrulama (`GroupKFold`) sanatçı bazlıdır; test setinde eğitimde hiç görülmemiş sanatçılar yer alır.
+- **Nominal ve döngüsel özellik kodlaması:** Müzikal ton (`key`, 0–11) ve ölçü birimi (`time_signature`) sıralı sayı yerine `LogisticRegression` içinde `OneHotEncoder`, `HistGradientBoosting` içinde doğrudan `categorical_features` olarak işlenir. `06_train_spread.py` içinde çıkış ayı döngüsel (`sin/cos`) kodlanır ve `home_levels` / `priors` yalnızca eğitim setinden hesaplanır.
+- **3 model ailesi + hiperparametre ayarı:** Her üç görevde de `LogisticRegression` (doğrusal referans), `RandomForest` ve `HistGradientBoosting` karşılaştırılır; `RandomizedSearchCV` ile en iyi hiperparametreler seçilir.
+- **Sınıf dengesizliği ve zamansal doğrulama:** Tüm modeller `class_weight="balanced"` ile eğitilir; Hit ve Yayılma modellerinde ek olarak **zamansal test** (geçmişte eğit, gelecekte test et) uygulanır.
 
-## Results
+---
 
-### Playlist model (held-out test set, 14,214 tracks, unseen artists)
+## Sonuçlar
 
-| Model | Accuracy | Macro F1 | Notes |
+### 1. Playlist Yönlendirme Modeli (`14.496` test şarkısı, görülmemiş sanatçılar)
+
+| Model (5-katlı GroupKFold CV) | Doğruluk | Macro F1 (± std) | Süre | Not |
+|---|---|---|---|---|
+| `RandomForestCompact` | 0,4813 | 0,4452 ± 0,0093 | 27,6 sn | ~56 MB |
+| **`HistGradientBoosting` (ayarlı, dağıtılan)** | **0,4749** | **0,4423 ± 0,0087 (ayarlı CV: 0,4471)** | **19,5 sn** | **3,4 MB** |
+| `RandomForest` (tam derinlik) | 0,5149 | 0,4378 ± 0,0100 | 27,7 sn | ~500 MB (dağıtıma uygun değil) |
+| `LogisticRegression` | 0,3918 | 0,3645 ± 0,0116 | 4,2 sn | Doğrusal referans |
+
+- **Dağıtılan model test sonuçları (`HistGradientBoosting`, 3,4 MB):**
+  - **Doğruluk:** `0,4806` *(çoğunluk sınıfı baseline: `0,2379` — 2 kattan fazla artış)*
+  - **Macro F1:** `0,4520` | **Macro Precision:** `0,4505` | **Macro Recall:** `0,4916` | **Macro Özgüllük:** `0,9258`
+- **Özellik mühendisliği kontrolü (3-katlı CV):** 4 akustik etkileşim özelliği (`energy*dance`, `acoustic-energy`, `loudness*energy`, `vocal_ratio`) eklemek Macro F1'i yalnızca `+0,0038` (`0,4402 → 0,4440`) artırdığı için daha yalın 14 özellikli model korunmuştur.
+- **Sınıf bazlı hata analizi (Test Recall):**
+  - **Güçlü sınıflar:** Metal (`%81`), Chill/Enstrümantal (`%62`), Akustik/Folk (`%61`), Dans/Elektronik (`%59`) — akustik imzası belirgin kategoriler.
+  - **Zor sınıflar:** Latin/Dünya (`%37`), Pop (`%33`), HipHop/R&B (`%32`), Rock (`%29`) — `eda_audio_by_category.png` grafiğinde görüldüğü gibi Pop/Rock/Latin-Dünya ses profilleri örtüşmektedir; Latin/Dünya ise ses yerine dil/coğrafya temellidir. Bu nedenle en yüksek olasılık `< %45` olduğunda şarkı editör onayına bırakılır.
+
+### 2. Hit Potansiyeli Modeli (`130.927` test şarkısı, rastgele PR-AUC = `0,259`)
+
+| Model (3-katlı CV, tam özellik seti) | PR-AUC (± std) | ROC-AUC | F1 |
 |---|---|---|---|
-| Majority-class baseline | 0.222 | – | |
-| Random Forest (tuned) | 0.488 | 0.446 | very large file (hundreds of MB), not deployable |
-| **HistGradientBoosting (deployed)** | **0.472** | **0.441** | 7 MB; macro specificity 0.924 |
-| Random Forest (compact) | 0.467 | 0.433 | 56 MB |
+| **`HistGradientBoosting` (dağıtılan)** | **0,6276 ± 0,0121** | **0,8400** | **0,6115** |
+| `RandomForest` | 0,6199 ± 0,0075 | 0,8362 | 0,6113 |
+| `LogisticRegression` | 0,5967 ± 0,0107 | 0,8212 | 0,5910 |
 
-Per-class recall (deployed model): Metal 0.80 · Chill/Instrumental 0.65 · Acoustic/Folk 0.58 · Dance/Electronic 0.57 · Latin/World 0.33 · Rock 0.31 · Hip-Hop/R&B 0.29 · Pop 0.28. The weak classes are broad or overlapping labels (see the error analysis in the project report).
+**Ablation (Test seti – `HistGradientBoosting`):**
 
-### Hit model – what information actually helps? (PR-AUC, random = 0.259)
+| Özellik Seti | PR-AUC | ROC-AUC | Doğruluk | F1 | Özgüllük |
+|---|---|---|---|---|---|
+| 1. Sadece ses | 0,428 | 0,709 | 0,609 | 0,501 | 0,558 |
+| 2. + Yıl, explicit, albüm büyüklüğü | 0,468 | 0,727 | 0,645 | 0,512 | 0,620 |
+| 3. + Sanatçı takipçisi | 0,590 | 0,808 | 0,747 | 0,588 | 0,765 |
+| **4. + Sanatçı popülerliği & tür sayısı (dağıtılan)** | **0,627** | **0,846** | **0,763** | **0,625** | **0,764** |
 
-| Feature set | PR-AUC | ROC-AUC |
-|---|---|---|
-| Audio only | 0.427 | 0.708 |
-| + year, explicit, album size | 0.469 | 0.727 |
-| + artist followers | 0.590 | 0.808 |
-| + artist popularity, #artist genres | 0.628 | 0.846 |
+> **Önemli not:** Ses tek başına sınırlı sinyal taşır; asıl sıçrama sanatçı takipçisiyle gelir. Son satırdaki `artist_popularity` değişkeni şarkı popülerliğinden kısmen türetilmiş olabileceği için dikkatle yorumlanmalıdır. **Zamansal test** (`≤ 2021` eğit, `≥ 2022` test): PR-AUC sadece ses `0,423`, tam set `0,679` (farklı test kümesi olduğu için yukarıdaki sayılarla doğrudan kıyaslanmaz).
 
-Audio alone carries limited signal; artist recognition drives most of the lift. `artist_popularity` may partly be derived from track popularity, so the last row should be read with caution. Temporal test: PR-AUC 0.424 (audio only) vs 0.680 (full set); this test set differs from the one above, so the two numbers are not directly comparable.
+### 3. Ülke Yayılımı Modeli (`4.569` test şarkısı, görülmemiş sanatçılar)
 
-### Spread model – does the sound or the artist decide how far a song travels?
+Sınıf dengesizliği nedeniyle (testte `"Tek ülke"` oranı `%70,1`) doğruluk tek başına yanıltıcıdır; ana metrik **Macro F1**'dir.
 
-Test set: 4,569 songs by artists never seen in training. Classes: one country 66%, 2-5 countries 21%, 6+ countries 14%. Accuracy alone is misleading here because always predicting "one country" already scores 70%, so **macro F1 is the main metric**.
-
-| Feature set (same tuned Random Forest, same test set) | Macro F1 |
+| Özellik Seti (Ayarlı Random Forest, aynı test seti) | Macro F1 |
 |---|---|
-| Majority-class baseline | 0.275 |
-| Audio only | 0.452 |
-| Artist history only (countries and songs charted before) | 0.602 |
-| Audio + artist history | 0.611 |
-| **+ new pre-release information (deployed)** | **0.637** |
-| + countries on the first chart day (early warning, after release) | 0.743 |
+| Çoğunluk sınıfı baseline | 0,275 |
+| 1. Sadece ses | 0,452 |
+| 2. Sadece sanatçı geçmişi | 0,602 |
+| 3. Ses + sanatçı geçmişi | 0,611 |
+| **4. + Yayın öncesi ek bilgiler (dağıtılan)** | **0,637** |
+| 5. + İlk gün listeye girdiği ülke sayısı (erken uyarı) | 0,743 |
 
-The result agrees with the hit model on a completely different label (real charts instead of Spotify's popularity score): **the artist's track record explains most of the spread; audio adds a little.**
+- **5-katlı CV model karşılaştırması:** `RandomForest` `0,658 ± 0,011` (ayarlı `0,660`), `HistGradientBoosting` `0,655 ± 0,014`, `LogisticRegression` `0,638 ± 0,011`.
+- **Zamansal test (`2018–2019` eğit, `2020` test):** Sadece ses `0,446` → Ses + geçmiş `0,642` → Tüm yayın öncesi bilgi **`0,666`** Macro F1.
+- **Kalibrasyon (ayrı eğitim sanatçı grubu, sigmoid):**
+  - Log Loss: `0,626 → 0,575` | Brier Skoru: `0,356 → 0,321` | Dağıtılan test metrikleri: Doğruluk `0,727`, Macro F1 `0,626`, Dengeli Doğruluk `0,660`, Macro Özgüllük `0,845`.
+- **Güven eşiği ve editör kuyruğu ödünleşimi (`results/spread_confidence_coverage.png`):**
+  - **≥ %70 eşiği (önerilen denge):** Şarkıların **%69'unda** otomatik karar verilir; bu kesimde **%87 doğruluk** ve **0,656 Macro F1** korunur, kalan %31 editöre gider.
+  - **≥ %80 eşiği (kritik uyarı):** Doğruluk **%93'e** çıkarken (kapsam %50) **Macro F1 `0,321`'e düşer** — çünkü %80+ güven neredeyse yalnızca çoğunluk sınıfı olan *Tek ülke* şarkılarında oluşur ve nadir sınıflar editöre kayar.
 
-**New pre-release information**, each added on its own to audio + artist history: how far the artist's earlier songs spread on average +0.023, the artist's main market +0.008, release month +0.007, number of artists on the track +0.000. The deployed feature set was chosen by 5-fold cross-validation on the training artists (0.639 without the new information, 0.658 with it), not by the test set. Temporal test (train 2018-2019, test 2020): macro F1 0.446 audio only, 0.642 audio + artist history, 0.666 with all pre-release information.
+---
 
-| Model (all pre-release features) | 5-fold CV macro F1 |
-|---|---|
-| Logistic Regression | 0.638 ± 0.011 |
-| HistGradientBoosting | 0.655 ± 0.014 |
-| **Random Forest (deployed, tuned: 0.660)** | **0.658 ± 0.011** |
-
-**Calibration – can the percentages be trusted?** Class-weighted models give inflated scores, so the deployed model is calibrated (sigmoid, chosen before testing) on a separate group of training artists. The prediction is the outcome whose calibrated chance is highest *relative to how common it is*, which keeps rare outcomes visible like `class_weight="balanced"` does.
-
-| Test set | Log loss | Brier score | Macro F1 |
-|---|---|---|---|
-| Before calibration | 0.626 | 0.356 | 0.634 |
-| **After calibration (deployed)** | **0.575** | **0.321** | 0.626 |
-
-Log loss and Brier score, which check the chances of all three outcomes, improve clearly; the top-outcome calibration error (ECE) was already low and stays about the same (0.034 → 0.039). Calibration fixes the per-class chances (see `results/spread_calibration.png`) at the cost of 0.008 macro F1, because the calibrated model is fitted on 80% of the training artists. Using confidence like an editorial queue: deciding automatically only when one outcome has at least 70% chance covers 69% of songs with 87% accuracy; at 80% it covers 50% of songs with 93% accuracy (`results/spread_confidence_coverage.png`).
-
-Deployed Random Forest (calibrated) on the test set: accuracy 0.727, macro F1 0.626, balanced accuracy 0.660, macro specificity 0.845.
-
-In the app, **Start from a real song** lets the user search 39,240 charted songs (2017-2021); the sliders are filled with that song's real audio features and its artist is selected on the *Country Spread* tab, so nobody has to guess values like 'energy 0.6'.
-
-Limitations: only songs that reached at least one Top 200 chart are included, so the model answers "how far will it spread if it charts?", not "will it chart?". Widely spread songs were matched to audio features more often (66%) than one-country songs (33%). Six regions joined the charts late (e.g. Russia, Ukraine, South Korea). The label boundaries (1 / 2-5 / 6+) are a design choice.
-
-## Run locally
+## Yerel Çalıştırma
 
 ```bash
 pip install -r requirements.txt
 streamlit run Kodlar/app.py
 ```
 
-The app looks for models in `models/` (next to or one level above `app.py`).
+Uygulama, modelleri `app.py` ile aynı veya bir üst dizindeki `models/` klasöründen yükler (`MODEL_DIR` ortam değişkeniyle değiştirilebilir).
 
-### Reproduce training
+### Tüm Analiz ve Eğitimleri Yeniden Üretme
 
 ```bash
 pip install pandas numpy scikit-learn joblib pyarrow matplotlib
-python Kodlar/01_prepare_data.py          # builds parquet files from the raw CSVs
-python Kodlar/02_train_playlist.py        # playlist model + metrics + plots
-python Kodlar/04_train_hit.py             # hit model + ablation + temporal test
-python Kodlar/05_prepare_spread.py        # joins charts + audio features -> spread_data.parquet
-python Kodlar/06_train_spread.py          # spread model + ablation + temporal test
+python Kodlar/01_prepare_data.py          # ham CSV'lerden temiz parquet dosyalarını üretir
+python Kodlar/00_eda.py                   # EDA özet istatistikleri ve 4 Türkçe EDA grafiği
+python Kodlar/02_train_playlist.py        # playlist modeli + CV + FE kontrolü + grafikler
+python Kodlar/04_train_hit.py             # hit modeli (3 algoritma) + ablation + zaman testi
+python Kodlar/05_prepare_spread.py        # Top 200 listeleri + ses özellikleri -> spread_data.parquet
+python Kodlar/06_train_spread.py          # yayılma modeli + kalibrasyon + zaman testi
 ```
 
-Data paths default to `C:\Makine_Ogrenmesi`; override with `--data-dir`.
+Varsayılan veri klasörü `C:\Makine_Ogrenmesi`'dir (`--data-dir` ile değiştirilebilir).
 
-## Repository layout
+---
 
-```
-Kodlar/        app.py and training scripts
-models/        deployed models (playlist, hit, spread) and the artist history table
-results/       metrics (JSON/CSV) and figures (confusion matrices, ablations, artist effect)
+## Depo Yapısı
+
+```text
+Kodlar/        00_eda.py, 01–06 eğitim/hazırlık betikleri ve Streamlit uygulaması (app.py)
+models/        dağıtılan 3 model (.joblib), sanatçı geçmişi tablosu ve 39k şarkı kütüphanesi
+results/       EDA grafikleri (eda_*.png), model metrikleri (JSON/CSV) ve değerlendirme grafikleri
 requirements.txt
 ```
 
-## Deploy on Streamlit Community Cloud
+## Streamlit Community Cloud Dağıtımı
 
-1. Push this repo to GitHub (check that `models/` contains the two `.joblib` files and the raw data is **not** committed).
-2. On share.streamlit.io choose "New app", select the repo, and set the main file path to `Kodlar/app.py`.
-3. Under "Advanced settings" select the same Python version you trained with (3.12) and make sure `requirements.txt` pins the same scikit-learn version as your local environment.
+1. Depoyu GitHub'a gönderin (`models/` altında 3 `.joblib` dosyasının, `spread_artist_history.csv` ve `song_library.csv.gz` dosyalarının bulunduğundan; ham CSV/parquet dosyalarının eklenmediğinden emin olun).
+2. `share.streamlit.io` üzerinden **New app** seçip ana dosya yolunu `Kodlar/app.py` olarak ayarlayın.
+3. **Advanced settings** altında Python `3.12` sürümünü seçin; `requirements.txt` içindeki `scikit-learn==1.5.0` sürümü eğitim ortamıyla birebir eşleşir.
 
-## Limitations
+---
 
-- Labels come from a hand-made mapping of Spotify genres; ambiguous tracks (≈10% of unique tracks) were dropped.
-- Audio features only: no lyrics, language, or listening behaviour. Categories defined by language/region (Latin/World) are hard to separate by sound.
-- "Hit" is a relative, release-year-normalised definition based on Spotify's popularity score, not sales or chart data.
-- Spotify's audio-feature endpoints were reported as closed to new apps (verify the current status), so new tracks must come with features in the dataset format or from another extractor.
+## Sınırlılıklar
+
+- Playlist etiketleri el yapımı tür eşlemesine dayanır; belirsiz şarkılar (`~%10`) dışlanmıştır.
+- Yalnızca ses özellikleri kullanıldığı için söz, dil ve dinleyici etkileşimi yoktur (*Latin/Dünya* bu nedenle sınırlıdır).
+- Hit tanımı satış yerine Spotify popülerlik skorunun yıl içi göreli üst %25 dilimidir.
+- Ülke yayılımı yalnızca en az 1 ülkede Top 200'e giren şarkıları kapsar ve yaygın şarkılar ses verisiyle daha yüksek oranda eşleşmiştir (`%66` vs `%33`).
+- Spotify ses özelliği API uç noktalarının yeni uygulamalara kapatıldığı bildirildiği için yeni şarkılarda özellikler aynı şemadaki başka bir çıkarıcıdan sağlanmalıdır.
