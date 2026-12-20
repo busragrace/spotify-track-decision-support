@@ -34,7 +34,7 @@ from sklearn.inspection import permutation_importance
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import (
     accuracy_score, classification_report, confusion_matrix,
-    f1_score, precision_score, recall_score,
+    f1_score, precision_score, recall_score, top_k_accuracy_score,
 )
 from sklearn.model_selection import (
     GroupKFold, GroupShuffleSplit, RandomizedSearchCV, cross_validate,
@@ -227,6 +227,7 @@ def main():
 
     # --- 4) Test seti: son değerlendirme (tek sefer) ---
     pred = best_model.predict(Xte)
+    proba_te = best_model.predict_proba(Xte)
     labels = sorted(y.unique())
     cm = confusion_matrix(yte, pred, labels=labels)
     report_dict = classification_report(yte, pred, labels=labels, output_dict=True, zero_division=0)
@@ -246,6 +247,8 @@ def main():
                         for k, v in best_params.items()},
         "cv_f1_macro": round(best_cv, 4),
         "test_accuracy": round(float(accuracy_score(yte, pred)), 4),
+        "test_top2_accuracy": round(float(top_k_accuracy_score(yte, proba_te, k=2, labels=best_model.classes_)), 4),
+        "test_top3_accuracy": round(float(top_k_accuracy_score(yte, proba_te, k=3, labels=best_model.classes_)), 4),
         "test_precision_macro": round(float(precision_score(yte, pred, average="macro", zero_division=0)), 4),
         "test_recall_macro": round(float(recall_score(yte, pred, average="macro", zero_division=0)), 4),
         "test_specificity_macro": round(specificity_macro(cm), 4),

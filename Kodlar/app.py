@@ -708,7 +708,8 @@ with tab3:
         "Yalnızca ses özellikleri (+ explicit, log süre) kullanılır. 114 Spotify türü 8 playlist kategorisine eşlenmiştir. "
         f"En yüksek kategori olasılığı %{REVIEW_THRESHOLD * 100:.0f}'in altındaysa şarkı editör onayına bırakılır. "
         "Sınırsız derinlikli Random Forest çok yüksek bellek/disk ihtiyacı (tahmini yüzlerce MB), ölçülen Kompakt RF ise "
-        "56 MB boyutu nedeniyle bulut dağıtımında ağır kaldığından benzer ve daha yüksek test F1 sunan **HistGradientBoosting (3,4 MB)** seçilmiştir."
+        "56 MB boyutu nedeniyle bulut dağıtımında ağır kaldığından CV'de eşdeğer performans sunan **HistGradientBoosting (≈ 3,3 MB)** seçilmiştir. "
+        "Test setinde Top-2 doğruluk **%68,0**, Top-3 doğruluk **%80,3**'tür."
     )
     pl_cmp = load_csv("playlist_model_comparison.csv", mtime("playlist_model_comparison.csv", RESULT_DIR))
     if pl_cmp is not None:
@@ -806,9 +807,9 @@ with tab3:
             show_image("spread_confidence_coverage.png", "Güven eşiğine göre kapsam, doğruluk ve Macro F1 ödünleşimi")
         st.info(
             "**Kritik bulgu (Doğruluk vs Macro F1):** Güven eşiği **%70** seçildiğinde sistem şarkıların **%69'unda** "
-            "otomatik karar vererek **%87 doğruluk** ve **0,656 Macro F1** elde eder. Eşik **%80** yapıldığında doğruluk "
-            "%93'e çıksa da Macro F1 **0,321'e düşer** — çünkü %80+ güven yalnızca çoğunluk sınıfı olan *'Tek ülke'* "
-            "şarkılarında oluşur, nadir sınıflar editöre kayar. Bu yüzden operasyonel olarak **%70 eşiği** en dengeli noktadır."
+            "otomatik karar verir; **kapsanan bu alt kümede %87 doğruluk ve 0,656 Macro F1** elde edilir (tüm test setinde "
+            "Macro F1 = 0,626). Eşik **%80** yapıldığında kapsanan %50'lik kesimde doğruluk %93'e çıksa da Macro F1 "
+            "**0,321'e düşer** — çünkü %80+ güven yalnızca çoğunluk sınıfı olan *'Tek ülke'* şarkılarında oluşur."
         )
 
     st.subheader("Sınırlılıklar ve Gelecek Çalışmalar")
@@ -816,6 +817,7 @@ with tab3:
         "- **Etiket tasarımı:** 114 Spotify türü el yapımı eşleme ile 8 kategoriye indirilmiş; birden fazla kategoriye düşen 9.401 belirsiz şarkı dışlanmıştır.\n"
         "- **Yalnızca ses özellikleri:** Söz, dil ve dinleyici davranışı verisi olmadığı için dil/bölge temelli *Latin/Dünya* sınıfında recall sınırlıdır.\n"
         "- **Hit tanımı:** Satış veya gelir yerine Spotify popülerlik skorunun yıl içi üst %25 dilimine dayalı göreli bir hedeftir.\n"
-        "- **Ülke yayılımı kapsamı:** Yalnızca en az 1 ülkede Top 200'e giren şarkıları içerir (*'listeye girerse ne kadar yayılır?'*) ve yaygın şarkılar ses verisiyle daha yüksek oranda eşleşmiştir (%66 vs %33).\n"
+        "- **Ülke yayılımı kapsamı ve kırpılma:** Yalnızca en az 1 ülkede Top 200'e giren şarkıları kapsar (eşleşme %66 vs %33). "
+        "Ayrıca 2020 sonu çıkışlı şarkılar 2021 sonuna kadar daha kısa izlenir (sağdan kırpılma), 2017 başındaki mevcut şarkılar ise ilk liste günüyle karışabilir.\n"
         "- **API kısıtı:** Spotify ses özelliği uç noktaları yeni uygulamalara kapatıldığı için yeni şarkıların ses özellikleri yerel bir ses çıkarıcı veya mevcut şema üzerinden sağlanmalıdır."
     )

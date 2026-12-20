@@ -15,7 +15,7 @@ Müzik platformlarındaki editör ekiplerinin **günde binlerce yeni yüklenen �
 
 - **Tür / playlist yönlendirme** doğrudan şarkının akustik yapısına bağlıdır; bu nedenle yalnızca ses özellikleriyle (popülerlik olmadan) modellenir.
 - **"Hit olur mu?"** sorusu ise sesten çok sanatçının mevcut dinleyici kitlesine bağlıdır; bu nedenle ana yönlendirme kararı yerine ikincil bir **önceliklendirme skoru** olarak tasarlanmıştır.
-- **Ülke yayılımı modeli**, Spotify'ın kara kutu popülerlik skoru yerine **gerçek Top 200 liste verisini (20,3M satır)** kullanarak *"başarıyı sesten çok sanatçı geçmişi belirler"* bulgusunu ikinci ve bağımsız bir kaynakla doğrular.
+- **Ülke yayılımı modeli**, Spotify'ın kara kutu popülerlik skoru yerine **gerçek Top 200 liste verisini (20,3M satır)** kullanarak *"başarıyı sesten çok sanatçı geçmişi belirler"* bulgusunu farklı bir etiket ve veri kaynağıyla tutarlı biçimde sınar.
 
 ---
 
@@ -68,12 +68,12 @@ Tüm ham ve temiz veri setleri `Kodlar/00_eda.py` ile incelenmiştir (özet: `re
 | Model (5-katlı GroupKFold CV) | Doğruluk | Macro F1 (± std) | Süre | Not |
 |---|---|---|---|---|
 | `RandomForestCompact` | 0,4813 | 0,4452 ± 0,0093 | 27,6 sn | ~56 MB |
-| **`HistGradientBoosting` (ayarlı, dağıtılan)** | **0,4749** | **0,4423 ± 0,0087 (ayarlı CV: 0,4471)** | **19,5 sn** | **3,4 MB (Kompakt RF'den ~16× küçük)** |
+| **`HistGradientBoosting` (ayarlı, dağıtılan)** | **0,4749** | **0,4423 ± 0,0087 (ayarlı CV: 0,4471)** | **19,5 sn** | **≈ 3,3 MB (3,26 MiB; Kompakt RF ile CV'de eşdeğer, ~16× küçük)** |
 | `RandomForest` (tam derinlik) | 0,5149 | 0,4378 ± 0,0100 | 27,7 sn | Tahmini yüzlerce MB (bellek/disk sınırı nedeniyle dağıtıma uygun değil) |
 | `LogisticRegression` | 0,3918 | 0,3645 ± 0,0116 | 4,2 sn | Doğrusal referans |
 
-- **Dağıtılan model test sonuçları (`HistGradientBoosting`, 3,4 MB):**
-  - **Doğruluk:** `0,4806` *(çoğunluk sınıfı baseline: `0,2379` — 2 kattan fazla artış)*
+- **Dağıtılan model test sonuçları (`HistGradientBoosting`, ≈ 3,3 MB / 3,26 MiB):**
+  - **Doğruluk:** `0,4806` *(çoğunluk sınıfı baseline: `0,2379` — 2 kattan fazla artış)* | **Top-2 Doğruluk:** `0,6800` | **Top-3 Doğruluk:** `0,8030`
   - **Macro F1:** `0,4520` | **Macro Precision:** `0,4505` | **Macro Recall:** `0,4916` | **Macro Özgüllük:** `0,9258`
 - **Özellik mühendisliği kontrolü (3-katlı CV):** 4 akustik etkileşim özelliği (`energy*dance`, `acoustic-energy`, `loudness*energy`, `vocal_ratio`) eklemek Macro F1'i yalnızca `+0,0038` (`0,4402 → 0,4440`) artırdığı için daha yalın 14 özellikli model korunmuştur.
 - **Sınıf bazlı hata analizi (Test Recall):**
@@ -115,10 +115,10 @@ Sınıf dengesizliği nedeniyle (testte `"Tek ülke"` oranı `%70,1`) doğruluk 
 - **5-katlı CV model karşılaştırması:** `RandomForest` `0,658 ± 0,011` (ayarlı `0,660`), `HistGradientBoosting` `0,655 ± 0,014`, `LogisticRegression` `0,638 ± 0,011`.
 - **Zamansal test (`2018–2019` eğit, `2020` test):** Sadece ses `0,446` → Ses + geçmiş `0,642` → Tüm yayın öncesi bilgi **`0,666`** Macro F1.
 - **Kalibrasyon (ayrı eğitim sanatçı grubu, sigmoid):**
-  - Log Loss: `0,626 → 0,575` | Brier Skoru: `0,356 → 0,321` | Dağıtılan test metrikleri: Doğruluk `0,727`, Macro F1 `0,626`, Dengeli Doğruluk `0,660`, Macro Özgüllük `0,845`.
+  - Çok-sınıflı olasılık kalitesi iyileşir: Log Loss `0,626 → 0,575`, Brier Skoru `0,356 → 0,321` (üst-sınıf ECE `0,034 → 0,039` ile zaten düşük ve benzer kalır). Dağıtılan test metrikleri: Doğruluk `0,727`, Macro F1 `0,626`, Dengeli Doğruluk `0,660`, Macro Özgüllük `0,845`.
 - **Güven eşiği ve editör kuyruğu ödünleşimi (`results/spread_confidence_coverage.png`):**
-  - **≥ %70 eşiği (önerilen denge):** Şarkıların **%69'unda** otomatik karar verilir; bu kesimde **%87 doğruluk** ve **0,656 Macro F1** korunur, kalan %31 editöre gider.
-  - **≥ %80 eşiği (kritik uyarı):** Doğruluk **%93'e** çıkarken (kapsam %50) **Macro F1 `0,321`'e düşer** — çünkü %80+ güven neredeyse yalnızca çoğunluk sınıfı olan *Tek ülke* şarkılarında oluşur ve nadir sınıflar editöre kayar.
+  - **≥ %70 eşiği (önerilen denge):** Şarkıların **%69'unda** otomatik karar verilir; **kapsanan bu alt kümede** **%87 doğruluk** ve **0,656 Macro F1** elde edilir (tüm test setinde Macro F1 `0,626`), kalan %31 editöre gider.
+  - **≥ %80 eşiği (kritik uyarı):** Kapsanan %50'lik alt kümede doğruluk **%93'e** çıkarken **Macro F1 `0,321`'e düşer** — çünkü %80+ güven neredeyse yalnızca çoğunluk sınıfı olan *Tek ülke* şarkılarında oluşur ve nadir sınıflar editöre kayar.
 
 ---
 
@@ -170,4 +170,5 @@ requirements.txt
 - Yalnızca ses özellikleri kullanıldığı için söz, dil ve dinleyici etkileşimi yoktur (*Latin/Dünya* bu nedenle sınırlıdır).
 - Hit tanımı satış yerine Spotify popülerlik skorunun yıl içi göreli üst %25 dilimidir.
 - Ülke yayılımı yalnızca en az 1 ülkede Top 200'e giren şarkıları kapsar ve yaygın şarkılar ses verisiyle daha yüksek oranda eşleşmiştir (`%66` vs `%33`).
+- **Sağdan ve soldan kırpılma (censoring):** Ülke sayısı 2021 sonuna kadar izlendiği için geç 2020 çıkışlı şarkılar daha kısa süre izlenir (sağdan kırpılma); 2017 başında zaten listede olan şarkılarda ise "ilk liste günü" gerçek çıkışla karışabilir (soldan kırpılma).
 - Spotify ses özelliği API uç noktalarının yeni uygulamalara kapatıldığı bildirildiği için yeni şarkılarda özellikler aynı şemadaki başka bir çıkarıcıdan sağlanmalıdır.

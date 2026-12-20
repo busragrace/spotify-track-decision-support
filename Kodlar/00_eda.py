@@ -92,7 +92,9 @@ def main():
     # 1) PLAYLIST VERİ SETİ (ham dataset.csv + temiz playlist_data.parquet)
     # =========================================================================
     mp_raw = pd.read_csv(d / "dataset.csv")
-    pl = pd.read_parquet(d / "playlist_data.parquet")
+    pl_raw_clean = pd.read_parquet(d / "playlist_data.parquet")
+    zero_dur_n = int((pl_raw_clean["duration_ms"] <= 0).sum())
+    pl = pl_raw_clean[pl_raw_clean["duration_ms"] > 0].reset_index(drop=True)
     pl["category_tr"] = pl["category"].map(CAT_DISPLAY).fillna(pl["category"])
     pl["log_duration"] = np.log1p(pl["duration_ms"])
     pl["explicit_int"] = pl["explicit"].astype(int)
@@ -100,6 +102,7 @@ def main():
     pl_missing = mp_raw.isna().sum()
     pl_missing = {k: int(v) for k, v in pl_missing.items() if v > 0}
     pl_domain_outliers = {
+        "duration_sifir_atildi": zero_dur_n,
         "tempo_sifir": int((pl["tempo"] <= 0).sum()),
         "sure_30sn_alti": int((pl["duration_ms"] < 30_000).sum()),
         "sure_10dk_ustu": int((pl["duration_ms"] > 600_000).sum()),
@@ -188,7 +191,7 @@ def main():
         axes[0].text(val + 180, b.get_y() + b.get_height() / 2,
                      f"{val:,} (%{100 * val / len(pl):.1f})", va="center", fontsize=8)
     axes[0].set_xlim(0, vc_pl.max() * 1.32)
-    axes[0].set_title("1. Playlist Kategorileri (69.600 şarkı)\nSınıf dengesizliği: %3 – %22")
+    axes[0].set_title(f"1. Playlist Kategorileri ({len(pl):,} şarkı)\nSınıf dengesizliği: %3 – %22")
     axes[0].set_xlabel("Şarkı sayısı")
 
     # (b) Hit: Ham popülerlikte 0 yığılması
@@ -250,7 +253,7 @@ def main():
             ax.text(j, i, f"{val:.2f}", ha="center", va="center", fontsize=7.2,
                     color="white" if abs(val) > 0.55 else "black")
     fig.colorbar(im, ax=ax, fraction=0.046, pad=0.04, label="Pearson Korelasyonu (r)")
-    ax.set_title("Ses Özellikleri Korelasyon Matrisi (Playlist Veri Seti, n = 69.600)", fontsize=11, fontweight="bold")
+    ax.set_title(f"Ses Özellikleri Korelasyon Matrisi (Playlist Veri Seti, n = {len(pl):,})", fontsize=11, fontweight="bold")
     fig.tight_layout()
     fig.savefig(res_dir / "eda_correlation_heatmap.png", dpi=150)
     plt.close(fig)

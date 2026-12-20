@@ -7,8 +7,8 @@
       "album_name": 1,
       "track_name": 1
     },
-    "clean_rows": 69600,
-    "clean_unique_artists": 16010,
+    "clean_rows": 69599,
+    "clean_unique_artists": 16009,
     "dtypes": {
       "danceability": "float64",
       "energy": "float64",
@@ -29,7 +29,7 @@
     "class_counts": {
       "Latin/Dünya": 15768,
       "Dans/Elektronik": 14714,
-      "Pop": 9020,
+      "Pop": 9019,
       "Rock": 8648,
       "Chill/Enstrümantal": 8589,
       "Metal": 6011,
@@ -47,38 +47,39 @@
       "HipHop/R&B": 3.1
     },
     "domain_outliers": {
+      "duration_sifir_atildi": 1,
       "tempo_sifir": 144,
-      "sure_30sn_alti": 12,
+      "sure_30sn_alti": 11,
       "sure_10dk_ustu": 482,
       "loudness_pozitif_db": 58,
       "time_signature_sifir": 146
     },
     "iqr_stats": {
       "duration_s": {
-        "min": 0.0,
-        "p01": 65.9747,
+        "min": 8.586,
+        "p01": 65.9995,
         "median": 217.52,
-        "p99": 557.7357,
+        "p99": 557.7383,
         "max": 5237.295,
-        "skewness": 11.74,
-        "iqr_outlier_count": 3324,
-        "iqr_outlier_pct": 4.78
+        "skewness": 11.741,
+        "iqr_outlier_count": 3323,
+        "iqr_outlier_pct": 4.77
       },
       "log_duration": {
-        "min": 0.0,
-        "p01": 11.097,
+        "min": 9.058,
+        "p01": 11.0974,
         "median": 12.2901,
         "p99": 13.2316,
         "max": 15.4713,
-        "skewness": -0.627,
-        "iqr_outlier_count": 2943,
+        "skewness": -0.201,
+        "iqr_outlier_count": 2942,
         "iqr_outlier_pct": 4.23
       },
       "tempo": {
         "min": 0.0,
         "p01": 65.166,
-        "median": 122.625,
-        "p99": 192.9695,
+        "median": 122.623,
+        "p99": 192.9701,
         "max": 243.372,
         "skewness": 0.147,
         "iqr_outlier_count": 402,
@@ -87,7 +88,7 @@
       "loudness": {
         "min": -49.531,
         "p01": -29.226,
-        "median": -7.2175,
+        "median": -7.217,
         "p99": -1.595,
         "max": 4.532,
         "skewness": -1.983,
