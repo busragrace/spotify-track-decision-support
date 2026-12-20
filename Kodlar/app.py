@@ -485,7 +485,7 @@ with tab_spread:
                 "olasılığı sınıf oranına böler; bu yüzden önerilen karar bazen en uzun çubuktan farklı olabilir."
             )
 
-        st.markdown("#### Aynı Şarkı, Farklı Sanatçı (Karşı-Olgusal Analiz)")
+        st.markdown("#### Aynı Şarkı, Farklı Sanatçı (Model Duyarlılık / What-If Analizi)")
         st.caption(
             "Ses özellikleri tamamen sabit kalırken yalnızca sanatçı geçmişi gerçek sanatçı profilleriyle değiştirilir. "
             "Projenin temel bulgusunu canlı gösterir: yayılımı sesten çok sanatçının geçmiş erişimi belirler."
@@ -707,7 +707,8 @@ with tab3:
     st.write(
         "Yalnızca ses özellikleri (+ explicit, log süre) kullanılır. 114 Spotify türü 8 playlist kategorisine eşlenmiştir. "
         f"En yüksek kategori olasılığı %{REVIEW_THRESHOLD * 100:.0f}'in altındaysa şarkı editör onayına bırakılır. "
-        "Random Forest çok büyük disk boyutu (~500 MB) nedeniyle dağıtıma uygun olmadığından benzer performanstaki **HistGradientBoosting (~7 MB)** seçilmiştir."
+        "Sınırsız derinlikli Random Forest çok yüksek bellek/disk ihtiyacı (tahmini yüzlerce MB), ölçülen Kompakt RF ise "
+        "56 MB boyutu nedeniyle bulut dağıtımında ağır kaldığından benzer ve daha yüksek test F1 sunan **HistGradientBoosting (3,4 MB)** seçilmiştir."
     )
     pl_cmp = load_csv("playlist_model_comparison.csv", mtime("playlist_model_comparison.csv", RESULT_DIR))
     if pl_cmp is not None:

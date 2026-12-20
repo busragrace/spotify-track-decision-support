@@ -12,7 +12,7 @@ Düzeltilen metodolojik ayrıntılar:
   seti (`tr_df`) üzerinden hesaplanır (test seti hiç görülmez).
 - Nominal ve döngüsel kodlama: LogisticRegression için `key` ve `time_signature`
   OneHotEncoder, `release_month` ise döngüsel (sin/cos) olarak kodlanır.
-- Karşı-olgusal "aynı şarkı, farklı sanatçı" grafiği test setini HİÇ GÖRMEMİŞ
+- Model duyarlılık ("aynı şarkı, farklı sanatçı" what-if) grafiği test setini HİÇ GÖRMEMİŞ
   kalibre model (`cal_model`) ile çizilir.
 - Güven-kapsam grafiğinde hem Doğruluk hem Macro F1 birlikte gösterilir.
 

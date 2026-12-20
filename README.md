@@ -48,7 +48,7 @@ Tüm ham ve temiz veri setleri `Kodlar/00_eda.py` ile incelenmiştir (özet: `re
 - **Ülke yayılımı verisi (`20,3M` satır → `103.015` şarkı → `39.240` eşleşen → `24.825` modelleme şarkısı):**
   - `Global` çıkarıldı; şarkılar normalize `başlık + ilk sanatçı` anahtarıyla birleştirildi.
   - **Neden regresyon yerine 3 sınıf?** Listeye girilen ülke sayısı aşırı sağa çarpıktır (**çarpıklık = `4,10`**, medyan = `1`, maks = `68`). Editöryal karar açısından 3 net eşik daha eyleme dönüktür: **Tek ülke (1): `%65,6`**, **Birkaç ülke (2–5): `%20,9`**, **Yaygın (6+): `%13,6`**.
-  - **Sızıntısız sanatçı geçmişi:** Her şarkı için sanatçının *yalnızca o şarkının listeye ilk girdiği günden ÖNCE* ulaştığı ülke sayısı, şarkı sayısı, önceki ortalama yayılımı ve ana pazarı (`ev_ulkesi`) ikili arama (`bisect_left`) ile hesaplandı. 2017'de geçmiş görünmediği, 2021'de ise ses eşleşmesi `%20`'ye düştüğü için modelleme **2018–2020** dönemiyle sınırlandı (`24.825` şarkı, `7.554` sanatçı).
+  - **Sızıntıya karşı sanatçı geçmişi:** Her şarkı için sanatçının *yalnızca o şarkının listeye ilk girdiği günden ÖNCE* ulaştığı ülke sayısı, şarkı sayısı, önceki ortalama yayılımı ve ana pazarı (`ev_ulkesi`) ikili arama (`bisect_left`) ile hesaplandı. 2017'de geçmiş görünmediği, 2021'de ise ses eşleşmesi `%20`'ye düştüğü için modelleme **2018–2020** dönemiyle sınırlandı (`24.825` şarkı, `7.554` sanatçı).
 
 ---
 
@@ -68,8 +68,8 @@ Tüm ham ve temiz veri setleri `Kodlar/00_eda.py` ile incelenmiştir (özet: `re
 | Model (5-katlı GroupKFold CV) | Doğruluk | Macro F1 (± std) | Süre | Not |
 |---|---|---|---|---|
 | `RandomForestCompact` | 0,4813 | 0,4452 ± 0,0093 | 27,6 sn | ~56 MB |
-| **`HistGradientBoosting` (ayarlı, dağıtılan)** | **0,4749** | **0,4423 ± 0,0087 (ayarlı CV: 0,4471)** | **19,5 sn** | **3,4 MB** |
-| `RandomForest` (tam derinlik) | 0,5149 | 0,4378 ± 0,0100 | 27,7 sn | ~500 MB (dağıtıma uygun değil) |
+| **`HistGradientBoosting` (ayarlı, dağıtılan)** | **0,4749** | **0,4423 ± 0,0087 (ayarlı CV: 0,4471)** | **19,5 sn** | **3,4 MB (Kompakt RF'den ~16× küçük)** |
+| `RandomForest` (tam derinlik) | 0,5149 | 0,4378 ± 0,0100 | 27,7 sn | Tahmini yüzlerce MB (bellek/disk sınırı nedeniyle dağıtıma uygun değil) |
 | `LogisticRegression` | 0,3918 | 0,3645 ± 0,0116 | 4,2 sn | Doğrusal referans |
 
 - **Dağıtılan model test sonuçları (`HistGradientBoosting`, 3,4 MB):**
