@@ -186,8 +186,10 @@ def apply_song():
     if library is None or not label:
         return
     r = library.loc[library["label"] == label].iloc[0]
-    for c in ["danceability", "energy", "valence", "acousticness", "instrumentalness", "speechiness", "liveness"]:
+    for c in ["danceability", "energy", "valence", "speechiness", "liveness"]:
         st.session_state[f"f_{c}"] = round(float(np.clip(r[c], 0, 1)), 2)
+    for c in ["acousticness", "instrumentalness"]:
+        st.session_state[f"f_{c}"] = round(float(np.clip(r[c], 0, 1)), 4)
     st.session_state["f_loudness"] = round(float(np.clip(r["loudness"], -40, 0)) * 2) / 2
     st.session_state["f_tempo"] = float(round(np.clip(r["tempo"], 40, 220)))
     st.session_state["f_key"] = int(r["key"]) if 0 <= int(r["key"]) <= 11 else 5
@@ -337,8 +339,8 @@ with tab1:
         v["danceability"] = st.slider("Dans Edilebilirlik (Danceability)", 0.0, 1.0, step=0.01, key="f_danceability")
         v["energy"] = st.slider("Enerji (Energy)", 0.0, 1.0, step=0.01, key="f_energy")
         v["valence"] = st.slider("Pozitiflik / Duygu (Valence)", 0.0, 1.0, step=0.01, key="f_valence")
-        v["acousticness"] = st.slider("Akustiklik (Acousticness)", 0.0, 1.0, step=0.01, key="f_acousticness")
-        v["instrumentalness"] = st.slider("Enstrümantallik (Instrumentalness)", 0.0, 1.0, step=0.01, key="f_instrumentalness")
+        v["acousticness"] = st.slider("Akustiklik (Acousticness)", 0.0, 1.0, step=0.0001, format="%.4f", key="f_acousticness")
+        v["instrumentalness"] = st.slider("Enstrümantallik (Instrumentalness)", 0.0, 1.0, step=0.0001, format="%.4f", key="f_instrumentalness")
         v["speechiness"] = st.slider("Konuşma Oranı (Speechiness)", 0.0, 1.0, step=0.01, key="f_speechiness")
         v["liveness"] = st.slider("Canlılık / Konser Hissi (Liveness)", 0.0, 1.0, step=0.01, key="f_liveness")
         v["loudness"] = st.slider("Ses Yüksekliği (dB)", -40.0, 0.0, step=0.5, key="f_loudness")
