@@ -7,8 +7,8 @@
       "std": 0.014
     },
     "4_yayin_oncesi_tam": {
-      "f1_macro": 0.6578,
-      "std": 0.0112
+      "f1_macro": 0.6576,
+      "std": 0.0134
     }
   },
   "features": [
@@ -29,22 +29,18 @@
     "log_prior_countries",
     "log_prior_songs",
     "n_artists",
-    "release_month",
+    "month_sin",
+    "month_cos",
     "log_prior_mean_spread",
     "home_none",
     "home_Global",
     "home_Brazil",
-    "home_Czech_Republic",
     "home_Denmark",
     "home_Finland",
     "home_France",
     "home_Germany",
-    "home_Greece",
-    "home_India",
-    "home_Israel",
     "home_Italy",
     "home_Japan",
-    "home_Netherlands",
     "home_Poland",
     "home_Sweden",
     "home_Taiwan",
@@ -56,17 +52,12 @@
     "",
     "Global",
     "Brazil",
-    "Czech Republic",
     "Denmark",
     "Finland",
     "France",
     "Germany",
-    "Greece",
-    "India",
-    "Israel",
     "Italy",
     "Japan",
-    "Netherlands",
     "Poland",
     "Sweden",
     "Taiwan",
@@ -74,27 +65,27 @@
     "Turkey"
   ],
   "best_params": {
-    "n_estimators": 200,
-    "min_samples_leaf": 10,
+    "n_estimators": 300,
+    "min_samples_leaf": 5,
     "max_features": 0.8,
-    "max_depth": 12
+    "max_depth": null
   },
-  "cv_f1_macro": 0.6604,
+  "cv_f1_macro": 0.6611,
   "test": {
-    "accuracy": 0.7266,
-    "balanced_accuracy": 0.6603,
-    "precision_macro": 0.605,
-    "recall_macro": 0.6603,
-    "specificity_macro": 0.8453,
-    "f1_macro": 0.6257
+    "accuracy": 0.7328,
+    "balanced_accuracy": 0.6535,
+    "precision_macro": 0.6113,
+    "recall_macro": 0.6535,
+    "specificity_macro": 0.8425,
+    "f1_macro": 0.6284
   },
   "test_uncalibrated": {
-    "accuracy": 0.752,
-    "balanced_accuracy": 0.657,
-    "precision_macro": 0.6231,
-    "recall_macro": 0.657,
-    "specificity_macro": 0.8458,
-    "f1_macro": 0.6374
+    "accuracy": 0.7584,
+    "balanced_accuracy": 0.6457,
+    "precision_macro": 0.6282,
+    "recall_macro": 0.6457,
+    "specificity_macro": 0.8388,
+    "f1_macro": 0.6352
   },
   "baseline_majority": {
     "accuracy": 0.7008,
@@ -106,49 +97,49 @@
   },
   "per_class_uncalibrated": {
     "Tek ulke": {
-      "precision": 0.8835,
-      "recall": 0.8435,
-      "f1-score": 0.8631,
+      "precision": 0.8692,
+      "recall": 0.8654,
+      "f1-score": 0.8673,
       "support": 3202.0
     },
     "Birkac ulke": {
-      "precision": 0.4429,
-      "recall": 0.4513,
-      "f1-score": 0.4471,
+      "precision": 0.458,
+      "recall": 0.4145,
+      "f1-score": 0.4352,
       "support": 842.0
     },
     "Yaygin": {
-      "precision": 0.5428,
-      "recall": 0.6762,
-      "f1-score": 0.6022,
+      "precision": 0.5574,
+      "recall": 0.6571,
+      "f1-score": 0.6031,
       "support": 525.0
     }
   },
   "feature_gain": [
     {
       "eklenen": "(yok: ses + gecmis)",
-      "f1_macro": 0.6114,
+      "f1_macro": 0.613,
       "fark": 0.0
     },
     {
       "eklenen": "sanatci_sayisi",
-      "f1_macro": 0.6118,
-      "fark": 0.0004
+      "f1_macro": 0.6138,
+      "fark": 0.0008
     },
     {
       "eklenen": "cikis_ayi",
-      "f1_macro": 0.6182,
-      "fark": 0.0068
+      "f1_macro": 0.6167,
+      "fark": 0.0037
     },
     {
       "eklenen": "onceki_ortalama_yayilma",
-      "f1_macro": 0.6342,
-      "fark": 0.0228
+      "f1_macro": 0.6345,
+      "fark": 0.0215
     },
     {
       "eklenen": "ev_ulkesi",
-      "f1_macro": 0.619,
-      "fark": 0.0076
+      "f1_macro": 0.6116,
+      "fark": -0.0014
     }
   ],
   "calibration": {
@@ -156,155 +147,155 @@
     "n_fit": 16310,
     "n_calibration": 3946,
     "uncalibrated": {
-      "log_loss": 0.6257,
-      "brier": 0.3564,
-      "ece_top": 0.0342,
-      "accuracy": 0.7514,
-      "balanced_accuracy": 0.6541,
-      "precision_macro": 0.6202,
-      "recall_macro": 0.6541,
-      "specificity_macro": 0.8434,
-      "f1_macro": 0.6341
+      "log_loss": 0.6018,
+      "brier": 0.3379,
+      "ece_top": 0.0244,
+      "accuracy": 0.7588,
+      "balanced_accuracy": 0.6426,
+      "precision_macro": 0.627,
+      "recall_macro": 0.6426,
+      "specificity_macro": 0.8394,
+      "f1_macro": 0.6333
     },
     "calibrated_sigmoid": {
-      "log_loss": 0.5749,
-      "brier": 0.3205,
-      "ece_top": 0.0388,
-      "accuracy": 0.7266,
-      "balanced_accuracy": 0.6603,
-      "precision_macro": 0.605,
-      "recall_macro": 0.6603,
-      "specificity_macro": 0.8453,
-      "f1_macro": 0.6257
+      "log_loss": 0.5746,
+      "brier": 0.3202,
+      "ece_top": 0.0345,
+      "accuracy": 0.7328,
+      "balanced_accuracy": 0.6535,
+      "precision_macro": 0.6113,
+      "recall_macro": 0.6535,
+      "specificity_macro": 0.8425,
+      "f1_macro": 0.6284
     },
     "calibrated_isotonic": {
-      "log_loss": 0.5984,
-      "brier": 0.3189,
-      "ece_top": 0.0203,
-      "accuracy": 0.6907,
-      "balanced_accuracy": 0.6538,
-      "precision_macro": 0.5862,
-      "recall_macro": 0.6538,
-      "specificity_macro": 0.8379,
-      "f1_macro": 0.6059
+      "log_loss": 0.5998,
+      "brier": 0.3188,
+      "ece_top": 0.0223,
+      "accuracy": 0.705,
+      "balanced_accuracy": 0.6592,
+      "precision_macro": 0.5905,
+      "recall_macro": 0.6592,
+      "specificity_macro": 0.8418,
+      "f1_macro": 0.6127
     },
     "calibrated_sigmoid_plain_argmax": {
-      "accuracy": 0.7678,
-      "balanced_accuracy": 0.6077,
-      "precision_macro": 0.6432,
-      "recall_macro": 0.6077,
-      "specificity_macro": 0.8144,
-      "f1_macro": 0.6141
+      "accuracy": 0.7702,
+      "balanced_accuracy": 0.6074,
+      "precision_macro": 0.6486,
+      "recall_macro": 0.6074,
+      "specificity_macro": 0.8146,
+      "f1_macro": 0.6179
     }
   },
   "confidence_coverage": [
     {
       "esik": 0.0,
       "kapsam": 1.0,
-      "dogruluk": 0.7266,
-      "f1_macro": 0.6257
+      "dogruluk": 0.7328,
+      "f1_macro": 0.6284
     },
     {
       "esik": 0.4,
-      "kapsam": 0.9713,
-      "dogruluk": 0.7397,
-      "f1_macro": 0.6395
+      "kapsam": 0.9757,
+      "dogruluk": 0.7414,
+      "f1_macro": 0.6349
     },
     {
       "esik": 0.5,
-      "kapsam": 0.898,
-      "dogruluk": 0.7689,
-      "f1_macro": 0.6577
+      "kapsam": 0.9017,
+      "dogruluk": 0.7709,
+      "f1_macro": 0.6523
     },
     {
       "esik": 0.6,
-      "kapsam": 0.8089,
-      "dogruluk": 0.8087,
-      "f1_macro": 0.6666
+      "kapsam": 0.8127,
+      "dogruluk": 0.8139,
+      "f1_macro": 0.6674
     },
     {
       "esik": 0.7,
-      "kapsam": 0.6931,
-      "dogruluk": 0.8671,
-      "f1_macro": 0.6558
+      "kapsam": 0.7054,
+      "dogruluk": 0.866,
+      "f1_macro": 0.6504
     },
     {
       "esik": 0.8,
-      "kapsam": 0.4979,
-      "dogruluk": 0.9257,
-      "f1_macro": 0.3205
+      "kapsam": 0.5222,
+      "dogruluk": 0.9199,
+      "f1_macro": 0.4003
     },
     {
       "esik": 0.9,
-      "kapsam": 0.2342,
-      "dogruluk": 0.9738,
-      "f1_macro": 0.3289
+      "kapsam": 0.1917,
+      "dogruluk": 0.9692,
+      "f1_macro": 0.3281
     }
   ],
   "temporal": {
     "1_sadece_ses": {
-      "accuracy": 0.5389,
-      "balanced_accuracy": 0.4705,
-      "precision_macro": 0.4428,
-      "recall_macro": 0.4705,
-      "specificity_macro": 0.7427,
-      "f1_macro": 0.4457
+      "accuracy": 0.6067,
+      "balanced_accuracy": 0.4487,
+      "precision_macro": 0.456,
+      "recall_macro": 0.4487,
+      "specificity_macro": 0.7326,
+      "f1_macro": 0.4514
     },
     "3_ses_gecmis": {
-      "accuracy": 0.7145,
-      "balanced_accuracy": 0.679,
-      "precision_macro": 0.6209,
-      "recall_macro": 0.679,
-      "specificity_macro": 0.8398,
-      "f1_macro": 0.6418
+      "accuracy": 0.7251,
+      "balanced_accuracy": 0.6652,
+      "precision_macro": 0.6247,
+      "recall_macro": 0.6652,
+      "specificity_macro": 0.8373,
+      "f1_macro": 0.6402
     },
     "4_yayin_oncesi_tam": {
-      "accuracy": 0.7455,
-      "balanced_accuracy": 0.69,
-      "precision_macro": 0.6499,
-      "recall_macro": 0.69,
-      "specificity_macro": 0.8508,
-      "f1_macro": 0.6658
+      "accuracy": 0.7523,
+      "balanced_accuracy": 0.6776,
+      "precision_macro": 0.6535,
+      "recall_macro": 0.6776,
+      "specificity_macro": 0.8473,
+      "f1_macro": 0.6621
     },
     "n_train": 15239,
     "n_test": 9586
   },
   "artist_effect": [
     {
-      "profile": "Yeni sanatci",
-      "Birkac ulke": 0.1719,
-      "Tek ulke": 0.7742,
-      "Yaygin": 0.0539
+      "profile": "Yeni sanatçı",
+      "Birkac ulke": 0.1685,
+      "Tek ulke": 0.777,
+      "Yaygin": 0.0545
     },
     {
-      "profile": "1 ulke",
-      "Birkac ulke": 0.1342,
-      "Tek ulke": 0.8243,
-      "Yaygin": 0.0415
+      "profile": "1 ülke",
+      "Birkac ulke": 0.1393,
+      "Tek ulke": 0.815,
+      "Yaygin": 0.0457
     },
     {
-      "profile": "2-5 ulke",
-      "Birkac ulke": 0.5599,
-      "Tek ulke": 0.397,
-      "Yaygin": 0.0431
+      "profile": "2–5 ülke",
+      "Birkac ulke": 0.5537,
+      "Tek ulke": 0.3993,
+      "Yaygin": 0.047
     },
     {
-      "profile": "6-20 ulke",
-      "Birkac ulke": 0.3164,
-      "Tek ulke": 0.4244,
-      "Yaygin": 0.2592
+      "profile": "6–20 ülke",
+      "Birkac ulke": 0.3254,
+      "Tek ulke": 0.3999,
+      "Yaygin": 0.2747
     },
     {
-      "profile": "21-50 ulke",
-      "Birkac ulke": 0.2076,
-      "Tek ulke": 0.3087,
-      "Yaygin": 0.4837
+      "profile": "21–50 ülke",
+      "Birkac ulke": 0.2533,
+      "Tek ulke": 0.3007,
+      "Yaygin": 0.4461
     },
     {
-      "profile": "51+ ulke",
-      "Birkac ulke": 0.0756,
-      "Tek ulke": 0.1788,
-      "Yaygin": 0.7456
+      "profile": "51+ ülke",
+      "Birkac ulke": 0.1026,
+      "Tek ulke": 0.1805,
+      "Yaygin": 0.7169
     }
   ],
   "n_train": 20256,

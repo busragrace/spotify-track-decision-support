@@ -15,6 +15,10 @@ Düzeltilen metodolojik ayrıntılar:
 - Model duyarlılık ("aynı şarkı, farklı sanatçı" what-if) grafiği test setini HİÇ GÖRMEMİŞ
   kalibre model (`cal_model`) ile çizilir.
 - Güven-kapsam grafiğinde hem Doğruluk hem Macro F1 birlikte gösterilir.
+- Zamansal testte `home_levels` yalnızca geçmiş yıllardan (2018-2019) hesaplanır.
+
+Çıktılar: models/spread_model.joblib, results/spread_metrics.json, results/spread_*.csv|png
+(README'deki ve uygulamadaki tüm yayılma sayıları bu tek çalıştırmadan gelir).
 
 Çalıştırma:
   python Kodlar/06_train_spread.py --data-dir C:\\Makine_Ogrenmesi
@@ -59,6 +63,19 @@ AUDIO = [
 ]
 CAT_COLS = ["key", "time_signature"]
 HISTORY = ["log_prior_countries", "log_prior_songs"]
+SET_TR = {
+    "1_sadece_ses": "1. Sadece ses", "2_sanatci_gecmisi": "2. Sadece sanatçı geçmişi",
+    "3_ses_gecmis": "3. Ses + sanatçı geçmişi", "4_yayin_oncesi_tam": "4. + Yayın öncesi ek bilgi",
+    "5_erken_uyari": "5. + İlk gün listesi (Erken uyarı)",
+}
+FEATURE_TR = {
+    "danceability": "Dans edilebilirlik", "energy": "Enerji", "key": "Ton", "loudness": "Ses yüksekliği",
+    "mode": "Mod (majör/minör)", "speechiness": "Konuşma oranı", "acousticness": "Akustiklik",
+    "instrumentalness": "Enstrümantallik", "liveness": "Canlılık", "valence": "Pozitiflik", "tempo": "Tempo",
+    "time_signature": "Ölçü birimi", "explicit": "Explicit", "log_duration": "Süre (log)",
+    "log_prior_countries": "Önceki ülke sayısı (log)", "log_prior_songs": "Önceki şarkı sayısı (log)",
+    "log_prior_mean_spread": "Önceki ortalama yayılım (log)", "n_artists": "Şarkıdaki sanatçı sayısı",
+}
 CANDIDATE_SETS = ["3_ses_gecmis", "4_yayin_oncesi_tam"]
 MIN_HOME_SONGS = 300
 
@@ -169,6 +186,116 @@ def plot_confusion(y, pred, title, path):
     ax.set_ylabel("Gerçek Sınıf")
     ax.set_title(title, fontsize=11, fontweight="bold")
     fig.colorbar(im, ax=ax, label="Satır Oranı")
+    fig.tight_layout()
+    fig.savefig(path, dpi=150)
+    plt.close(fig)
+
+
+def tr_num(x, n=3):
+    return f"{x:.{n}f}".replace(".", ",")
+
+
+def plot_ablation(ab, baseline_f1, deploy_set, path):
+    fig, ax = plt.subplots(figsize=(9.2, 4.4))
+    names = [SET_TR[k] + (" (Dağıtılan)" if k == deploy_set else "") for k in ab["ozellik_seti"]]
+    ax.barh(names, ab["f1_macro"], color=["#c6dbef", "#9ecae1", "#6baed6", "#2171b5", "#08306b"])
+    ax.axvline(baseline_f1, color="#cb181d", ls="--", lw=1.4, label=f"Çoğunluk sınıfı baseline ({baseline_f1:.3f})")
+    for i, (k, v) in enumerate(zip(ab["ozellik_seti"], ab["f1_macro"])):
+        ax.text(v + 0.008, i, f"{v:.3f}", va="center", fontsize=9, fontweight="bold" if k == deploy_set else "normal")
+    ax.set_xlim(0, 0.92)
+    ax.set_xlabel("Macro F1 (Test – Görülmemiş Sanatçılar)")
+    ax.set_title("Hangi Bilgi Şarkının Kaç Ülkeye Yayılacağını Açıklar?", fontsize=11, fontweight="bold")
+    ax.invert_yaxis()
+    ax.legend(loc="upper right", fontsize=8.5)
+    fig.tight_layout()
+    fig.savefig(path, dpi=150)
+    plt.close(fig)
+
+
+def plot_calibration(yt, p_raw, p_cal, classes, path):
+    fig, axes = plt.subplots(1, 3, figsize=(12, 4), sharey=True)
+    for ax, c in zip(axes, LABELS):
+        i = classes.index(c)
+        for p, lab, st in [(p_raw[:, i], "Kalibrasyon öncesi", "s--"), (p_cal[:, i], "Kalibre (sigmoid)", "o-")]:
+            q = pd.qcut(p, 10, duplicates="drop")
+            g = pd.DataFrame({"p": p, "y": yt == c, "b": q}).groupby("b", observed=True).mean()
+            ax.plot(g["p"], g["y"], st, label=lab)
+        ax.plot([0, 1], [0, 1], color="gray", lw=0.8)
+        ax.set_title(LABELS_TR[c])
+        ax.set_xlabel("Modelin Verdiği Olasılık")
+        ax.set_xlim(0, 1)
+        ax.set_ylim(0, 1)
+    axes[0].set_ylabel("Gerçekleşme Oranı")
+    axes[0].legend()
+    fig.suptitle("Güvenilirlik Eğrisi: Çizgi Köşegene Ne Kadar Yakınsa Olasılıklar O Kadar Doğru",
+                 fontsize=11, fontweight="bold")
+    fig.tight_layout()
+    fig.savefig(path, dpi=150)
+    plt.close(fig)
+
+
+def plot_coverage(cov_df, path):
+    fig, ax = plt.subplots(figsize=(7.8, 4.6))
+    ax.plot(cov_df["kapsam"], cov_df["dogruluk"], "o-", color="#2171b5", lw=2, label="Doğruluk (Accuracy)")
+    ax.plot(cov_df["kapsam"], cov_df["f1_macro"], "s--", color="#e6550d", lw=2, label="Macro F1 (sınıf dengeli)")
+    for _, row in cov_df.iterrows():
+        if row["esik"] in (0.0, 0.5, 0.7, 0.8, 0.9):
+            ax.annotate(f"≥%{row['esik'] * 100:.0f}", (row["kapsam"], row["dogruluk"]), textcoords="offset points",
+                        xytext=(0, 8), ha="center", fontsize=8, color="#08519c")
+    by_t = cov_df.set_index("esik")
+    if {0.7, 0.8} <= set(by_t.index):
+        a, b = by_t.loc[0.7], by_t.loc[0.8]
+        ax.annotate(f"≥%70 eşiği dengeli seçim:\nKapsam %{a['kapsam'] * 100:.0f} | Doğruluk %{a['dogruluk'] * 100:.0f}\n"
+                    f"Macro F1 = {tr_num(a['f1_macro'])}", (a["kapsam"], a["f1_macro"]), xytext=(0.62, 0.43),
+                    fontsize=8, bbox={"boxstyle": "round", "fc": "#edf8e9", "ec": "#238b45"},
+                    arrowprops={"arrowstyle": "->", "color": "#238b45"})
+        ax.annotate(f"≥%80'de Macro F1 düşer ({tr_num(b['f1_macro'], 2)}):\nBu eşiği neredeyse yalnızca 'Tek ülke' aşar",
+                    (b["kapsam"], b["f1_macro"]), xytext=(0.15, 0.56), fontsize=8, color="#a50f15",
+                    bbox={"boxstyle": "round", "fc": "#fff5f0", "ec": "#cb181d"},
+                    arrowprops={"arrowstyle": "->", "color": "#cb181d"})
+    ax.set_xlim(0.1, 1.06)
+    ax.set_ylim(0.18, 1.04)
+    ax.set_xlabel("Otomatik Karar Verilen Şarkı Oranı (Kapsam)")
+    ax.set_ylabel("Performans Skoru")
+    ax.set_title("Güven Eşiğine Göre Kapsam, Doğruluk ve Macro F1 Ödünleşimi\n"
+                 "(Eşik altındaki şarkılar editör incelemesine bırakılır)", fontsize=10.5, fontweight="bold")
+    ax.grid(alpha=0.25)
+    ax.legend(loc="lower right", fontsize=8.5)
+    fig.tight_layout()
+    fig.savefig(path, dpi=150)
+    plt.close(fig)
+
+
+def plot_artist_effect(curve, path):
+    cdf = pd.DataFrame(curve)
+    fig, ax = plt.subplots(figsize=(8, 4.4))
+    for c, st, col in [("Yaygin", "o-", "#238b45"), ("Birkac ulke", "^-", "#fd8d3c"), ("Tek ulke", "s--", "#2171b5")]:
+        ax.plot(cdf["profile"], cdf[c], st, color=col, lw=2, label=LABELS_TR[c])
+    ax.set_xlabel("Sanatçının Daha Önce Listeye Girdiği Ülke Sayısı (Gerçek Sanatçı Profilleri)")
+    ax.set_ylabel("Ortalama Olasılık (Kalibre)")
+    ax.set_ylim(0, 1)
+    ax.grid(alpha=0.25)
+    ax.legend(fontsize=9)
+    ax.set_title("Aynı Ses Profili, Farklı Sanatçı Geçmişi – Duyarlılık (What-If) Analizi", fontsize=11, fontweight="bold")
+    fig.tight_layout()
+    fig.savefig(path, dpi=150)
+    plt.close(fig)
+
+
+def plot_importance(imp, new_feats, home_cols, path):
+    """Ay (sin + cos) ve ev ülkesi sütunları tek bilgi oldukları için toplanarak gösterilir."""
+    month = ["month_sin", "month_cos"]
+    parts = {"Çıkış ayı (toplam)": imp[month].sum(), "Ev ülkesi (toplam)": imp[home_cols].sum()}
+    single = imp.drop(month + home_cols)
+    color = {FEATURE_TR[f]: "#2171b5" if f in HISTORY else "#fd8d3c" if f in new_feats else "#9ecae1" for f in single.index}
+    single.index = [FEATURE_TR[f] for f in single.index]
+    allv = pd.concat([single, pd.Series(parts)]).sort_values()
+    fig, ax = plt.subplots(figsize=(7.6, 5.6))
+    allv.plot.barh(ax=ax, color=[color.get(f, "#fd8d3c") for f in allv.index])
+    ax.set_xlabel("Macro F1 Düşüşü (Permütasyon Önemi)")
+    ax.set_title("Ülke Yayılımı Özellik Önemi", fontsize=11, fontweight="bold")
+    ax.legend(handles=[plt.Rectangle((0, 0), 1, 1, color=c) for c in ("#2171b5", "#fd8d3c", "#9ecae1")],
+              labels=["Sanatçı geçmişi", "Yayın öncesi ek bilgi", "Ses özellikleri"], loc="lower right", fontsize=9)
     fig.tight_layout()
     fig.savefig(path, dpi=150)
     plt.close(fig)
@@ -315,6 +442,17 @@ def main():
     ab = pd.DataFrame(ab_rows)
     ab.to_csv(r / "results" / "spread_ablation.csv", index=False)
 
+    plot_ablation(ab, baseline["f1_macro"], deploy_set, r / "results" / "spread_ablation.png")
+
+    # Her yeni bilgi tek başına "ses + geçmiş" modeline ne katıyor?
+    base_f1 = float(ab.set_index("ozellik_seti").loc["3_ses_gecmis", "f1_macro"])
+    gain_rows = [{"eklenen": "(yok: ses + gecmis)", "f1_macro": base_f1, "fark": 0.0}]
+    for g_name, g_feats in new_groups.items():
+        fs = AUDIO + HISTORY + g_feats
+        f1 = scores(te_df["label"], make(fs).fit(tr_df[fs], tr_df["label"]).predict(te_df[fs]))["f1_macro"]
+        gain_rows.append({"eklenen": g_name, "f1_macro": f1, "fark": round(f1 - base_f1, 4)})
+    pd.DataFrame(gain_rows).to_csv(r / "results" / "spread_feature_gain.csv", index=False)
+
     # --- 5) Kalibrasyon (eğitim setinden ayrı sanatçı grubuyla) ---
     f_i, c_i = next(GroupShuffleSplit(n_splits=1, test_size=0.2, random_state=SEED)
                     .split(tr_df, tr_df["label"], tr_df["artist_key"]))
@@ -330,9 +468,20 @@ def main():
     cal_model, p_cal = calib[chosen]
     pred_cal = balanced_decision(p_cal, classes, tr_priors)
     deployed = scores(te_df["label"], pred_cal)
+    calibration = {
+        "method": chosen, "n_fit": int(len(fit_df)), "n_calibration": int(len(cal_df)),
+        "uncalibrated": {**prob_scores(te_df["label"], p_raw, classes),
+                         **scores(te_df["label"], np.asarray(classes)[p_raw.argmax(axis=1)])},
+        **{f"calibrated_{m}": {**prob_scores(te_df["label"], p, classes),
+                               **scores(te_df["label"], balanced_decision(p, classes, tr_priors))}
+           for m, (_, p) in calib.items()},
+        "calibrated_sigmoid_plain_argmax": scores(te_df["label"], np.asarray(classes)[p_cal.argmax(axis=1)]),
+    }
 
     plot_confusion(te_df["label"], pred_cal, "Ülke Yayılımı – Kalibre Model (Test)",
                    r / "results" / "spread_confusion_matrix.png")
+
+    plot_calibration(te_df["label"].to_numpy(), p_raw, p_cal, classes, r / "results" / "spread_calibration.png")
 
     # Güven-kapsam grafiği (hem Doğruluk hem Macro F1)
     yt = te_df["label"].to_numpy()
@@ -349,6 +498,7 @@ def main():
         })
     cov_df = pd.DataFrame(cov_rows)
     cov_df.to_csv(r / "results" / "spread_confidence_coverage.csv", index=False)
+    plot_coverage(cov_df, r / "results" / "spread_confidence_coverage.png")
 
     # Karşı-olgusal "aynı şarkı, farklı sanatçı" grafiği: TEST SETİNİ HİÇ GÖRMEMİŞ cal_model ile!
     hist = pd.read_csv(d / "artist_history.csv", keep_default_na=False)
@@ -361,6 +511,28 @@ def main():
         p = cal_model.predict_proba(add_features(probe, home_levels)[feats])
         curve.append({"profile": pr["profile"], **{c: round(float(p[:, i].mean()), 4)
                                                    for i, c in enumerate(cal_model.classes_)}})
+
+    plot_artist_effect(curve, r / "results" / "spread_artist_effect.png")
+
+    # --- 5b) Zamansal test: 2018-2019 ile eğit, 2020'de test et (home_levels yalnızca geçmişten) ---
+    past_raw, fut_raw = raw_df[raw_df["year"] <= 2019], raw_df[raw_df["year"] == 2020]
+    t_levels = compute_home_levels(past_raw)
+    past, fut = add_features(past_raw, t_levels), add_features(fut_raw, t_levels)
+    t_home = [home_col(h) for h in t_levels + ["Other"]]
+    t_sets = {
+        "1_sadece_ses": AUDIO, "3_ses_gecmis": AUDIO + HISTORY,
+        "4_yayin_oncesi_tam": AUDIO + HISTORY + ["n_artists", "month_sin", "month_cos", "log_prior_mean_spread"] + t_home,
+    }
+    temporal = {k: scores(fut["label"], make(fs).fit(past[fs], past["label"]).predict(fut[fs]))
+                for k, fs in t_sets.items()}
+    temporal["n_train"], temporal["n_test"] = int(len(past)), int(len(fut))
+
+    # --- 5c) Özellik önemi (permütasyon, test seti) ---
+    if deploy_set == "4_yayin_oncesi_tam":
+        pi = permutation_importance(best_model, te_df[feats], te_df["label"], scoring="f1_macro",
+                                    n_repeats=5, random_state=SEED, n_jobs=1)
+        plot_importance(pd.Series(pi.importances_mean, index=feats), new_feats, new_groups["ev_ulkesi"],
+                        r / "results" / "spread_feature_importance.png")
 
     # --- 6) Son dağıtım modeli: tüm veri, sanatçıya göre %85 eğitim / %15 kalibrasyon ---
     final_home_levels = compute_home_levels(raw_df)
@@ -389,6 +561,23 @@ def main():
     shutil.copy(d / "artist_history.csv", r / "models" / "spread_artist_history.csv")
     if (d / "song_library.csv.gz").exists():
         shutil.copy(d / "song_library.csv.gz", r / "models" / "song_library.csv.gz")
+
+    metrics = {
+        "model": best_name, "feature_set": deploy_set, "feature_set_cv": set_cv,
+        "features": feats, "home_levels": home_levels,
+        "best_params": {k: (v if v is None or isinstance(v, (int, float, str)) else str(v)) for k, v in best_params.items()},
+        "cv_f1_macro": round(float(best_cv), 4), "test": deployed, "test_uncalibrated": test,
+        "baseline_majority": baseline, "per_class_uncalibrated": per_class.to_dict(orient="index"),
+        "feature_gain": gain_rows, "calibration": calibration, "confidence_coverage": cov_rows,
+        "temporal": temporal, "artist_effect": curve,
+        "n_train": int(len(tr_df)), "n_test": int(len(te_df)),
+        "class_share": {k: round(float(v), 4) for k, v in final_priors.items()},
+    }
+    cov_file = d / "spread_coverage.json"
+    if cov_file.exists():
+        metrics["coverage"] = json.loads(cov_file.read_text(encoding="utf-8"))
+    (r / "results" / "spread_metrics.json").write_text(
+        json.dumps(metrics, indent=2, ensure_ascii=False), encoding="utf-8")
     print(f"Kaydedildi: {out} ({out.stat().st_size / 1e6:.1f} MB) | Test Macro F1: {deployed['f1_macro']}")
 
 
