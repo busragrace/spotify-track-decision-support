@@ -788,8 +788,9 @@ with tab3:
         cal = sm["calibration"]
         st.write(
             "`class_weight='balanced'` ile eğitilen modeller olasılıkları şişirir. Yayılma modeli ayrı bir eğitim sanatçı "
-            "grubunda **sigmoid** yöntemiyle kalibre edilmiştir; böylece Log Loss (`0.626 → 0.575`) ve Brier skoru "
-            "(`0.356 → 0.321`) belirgin biçimde iyileşir."
+            "grubunda **sigmoid** yöntemiyle kalibre edilmiştir; böylece Log Loss "
+            f"(`{cal['uncalibrated']['log_loss']:.3f} → {cal['calibrated_sigmoid']['log_loss']:.3f}`) ve Brier skoru "
+            f"(`{cal['uncalibrated']['brier']:.3f} → {cal['calibrated_sigmoid']['brier']:.3f}`) belirgin biçimde iyileşir."
         )
         tbl = pd.DataFrame({
             "Model": ["Kalibrasyon öncesi", "Kalibrasyon sonrası (dağıtılan)"],
@@ -805,11 +806,19 @@ with tab3:
             show_image("spread_calibration.png", "Güvenilirlik eğrisi: köşegene yakınlık = dürüst olasılık")
         with c2:
             show_image("spread_confidence_coverage.png", "Güven eşiğine göre kapsam, doğruluk ve Macro F1 ödünleşimi")
+        by_t = {row["esik"]: row for row in sm["confidence_coverage"]}
+        t70, t80 = by_t[0.7], by_t[0.8]
+
+        def tr(x):
+            return f"{x:.3f}".replace(".", ",")
+
         st.info(
-            "**Kritik bulgu (Doğruluk vs Macro F1):** Güven eşiği **%70** seçildiğinde sistem şarkıların **%69'unda** "
-            "otomatik karar verir; **kapsanan bu alt kümede %87 doğruluk ve 0,656 Macro F1** elde edilir (tüm test setinde "
-            "Macro F1 = 0,626). Eşik **%80** yapıldığında kapsanan %50'lik kesimde doğruluk %93'e çıksa da Macro F1 "
-            "**0,321'e düşer** — çünkü %80+ güven yalnızca çoğunluk sınıfı olan *'Tek ülke'* şarkılarında oluşur."
+            "**Kritik bulgu (Doğruluk vs Macro F1):** Güven eşiği **%70** seçildiğinde sistemin otomatik karar verdiği "
+            f"şarkı oranı **%{t70['kapsam'] * 100:.0f}**; **bu alt kümede doğruluk %{t70['dogruluk'] * 100:.0f}, "
+            f"Macro F1 {tr(t70['f1_macro'])}** (tüm test setinde Macro F1 = {tr(sm['test']['f1_macro'])}). "
+            f"Eşik **%80** olduğunda kapsam %{t80['kapsam'] * 100:.0f}, doğruluk %{t80['dogruluk'] * 100:.0f} olur ama "
+            f"**Macro F1 {tr(t80['f1_macro'])} değerine düşer** — çünkü %80+ güven neredeyse yalnızca çoğunluk sınıfı "
+            "olan *'Tek ülke'* şarkılarında oluşur."
         )
 
     st.subheader("Sınırlılıklar ve Gelecek Çalışmalar")

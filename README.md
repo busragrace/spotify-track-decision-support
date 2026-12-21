@@ -107,18 +107,18 @@ Sınıf dengesizliği nedeniyle (testte `"Tek ülke"` oranı `%70,1`) doğruluk 
 |---|---|
 | Çoğunluk sınıfı baseline | 0,275 |
 | 1. Sadece ses | 0,452 |
-| 2. Sadece sanatçı geçmişi | 0,602 |
-| 3. Ses + sanatçı geçmişi | 0,611 |
-| **4. + Yayın öncesi ek bilgiler (dağıtılan)** | **0,637** |
-| 5. + İlk gün listeye girdiği ülke sayısı (erken uyarı) | 0,743 |
+| 2. Sadece sanatçı geçmişi | 0,597 |
+| 3. Ses + sanatçı geçmişi | 0,613 |
+| **4. + Yayın öncesi ek bilgiler (dağıtılan)** | **0,635** |
+| 5. + İlk gün listeye girdiği ülke sayısı (erken uyarı) | 0,757 |
 
-- **5-katlı CV model karşılaştırması:** `RandomForest` `0,658 ± 0,011` (ayarlı `0,660`), `HistGradientBoosting` `0,655 ± 0,014`, `LogisticRegression` `0,638 ± 0,011`.
-- **Zamansal test (`2018–2019` eğit, `2020` test):** Sadece ses `0,446` → Ses + geçmiş `0,642` → Tüm yayın öncesi bilgi **`0,666`** Macro F1.
+- **5-katlı CV model karşılaştırması:** `RandomForest` `0,658 ± 0,013` (ayarlı `0,661`), `HistGradientBoosting` `0,655 ± 0,012`, `LogisticRegression` `0,638 ± 0,011`.
+- **Zamansal test (`2018–2019` eğit, `2020` test):** Sadece ses `0,451` → Ses + geçmiş `0,640` → Tüm yayın öncesi bilgi **`0,662`** Macro F1.
 - **Kalibrasyon (ayrı eğitim sanatçı grubu, sigmoid):**
-  - Çok-sınıflı olasılık kalitesi iyileşir: Log Loss `0,626 → 0,575`, Brier Skoru `0,356 → 0,321` (üst-sınıf ECE `0,034 → 0,039` ile zaten düşük ve benzer kalır). Dağıtılan test metrikleri: Doğruluk `0,727`, Macro F1 `0,626`, Dengeli Doğruluk `0,660`, Macro Özgüllük `0,845`.
+  - Çok-sınıflı olasılık kalitesi iyileşir: Log Loss `0,602 → 0,575`, Brier Skoru `0,338 → 0,320` (üst-sınıf ECE `0,024 → 0,035` ile hafif artar ama düşük kalır). Dağıtılan test metrikleri: Doğruluk `0,733`, Macro F1 `0,628`, Dengeli Doğruluk `0,653`, Macro Özgüllük `0,843`.
 - **Güven eşiği ve editör kuyruğu ödünleşimi (`results/spread_confidence_coverage.png`):**
-  - **≥ %70 eşiği (önerilen denge):** Şarkıların **%69'unda** otomatik karar verilir; **kapsanan bu alt kümede** **%87 doğruluk** ve **0,656 Macro F1** elde edilir (tüm test setinde Macro F1 `0,626`), kalan %31 editöre gider.
-  - **≥ %80 eşiği (kritik uyarı):** Kapsanan %50'lik alt kümede doğruluk **%93'e** çıkarken **Macro F1 `0,321`'e düşer** — çünkü %80+ güven neredeyse yalnızca çoğunluk sınıfı olan *Tek ülke* şarkılarında oluşur ve nadir sınıflar editöre kayar.
+  - **≥ %70 eşiği (önerilen denge):** Şarkıların **%71'inde** otomatik karar verilir; **kapsanan bu alt kümede** **%87 doğruluk** ve **0,650 Macro F1** elde edilir (tüm test setinde Macro F1 `0,628`), kalan %29 editöre gider.
+  - **≥ %80 eşiği (kritik uyarı):** Kapsanan %52'lik alt kümede doğruluk **%92'ye** çıkarken **Macro F1 `0,400`'e düşer** — çünkü %80+ güven neredeyse yalnızca çoğunluk sınıfı olan *Tek ülke* şarkılarında oluşur ve nadir sınıflar editöre kayar.
 
 ---
 
